@@ -1,0 +1,38 @@
+**/node_modules
+.git
+relay/dist
+relay/public/widget.js
+relay/public/admin
+# The relay's own pages use the design system's fallback stacks rather than its web fonts, so no
+# font file belongs in the image. copy-assets.mjs prunes these from relay/public; listing them here
+# keeps them out of the build context as well.
+relay/public/fonts
+relay/public/fonts.css
+**/*.log
+
+# Operator secrets, in the same order as the matching block in .gitignore so the two sets can be
+# diffed by eye: `.env` / `.env.*`, `**/data` (DATA_DIR -- project config, integration tokens and
+# the admin password hash), the Compose override file, `**/.dev.vars` and its variants (wrangler's
+# local secrets, such as relay/.dev.vars), and `**/.wrangler` (local miniflare state: after one
+# admin claim, the PBKDF2 credential record and the admin:signing-key HMAC).
+#
+# The build stage is `COPY . .`, so without these rules they land in the build-stage layer and
+# `docker build --target build` hands them straight back. That is a real local exposure for
+# any self-hoster who runs `docker compose build` or `up --build` in the directory the docs
+# tell them to keep `.env` and `data/` in, not merely context-transfer hygiene.
+#
+# They do not reach the PUBLISHED image either way: the run stage copies only relay/dist,
+# relay/public and LICENSE, and publish-image.yml builds from a clean actions/checkout with
+# no `cache-to`, so no build-stage layer is ever exported.
+#
+# `**/data`, not `data`: Docker matches these patterns against the whole context-relative
+# path, so a bare `data` excludes only the root one and would still copy `relay/data/` from
+# an operator who ran the relay from inside relay/. .gitignore's `data/` is unanchored and
+# already catches that case; this keeps the two rules the same shape.
+.env
+.env.*
+**/data
+docker-compose.override.yml
+**/.dev.vars
+**/.dev.vars.*
+**/.wrangler

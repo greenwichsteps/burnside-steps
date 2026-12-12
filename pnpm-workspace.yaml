@@ -1,0 +1,21 @@
+packages:
+  - widget
+  - relay
+  - admin
+# Read by pnpm 10.26 and later; an older pnpm ignores this key.
+allowBuilds:
+  esbuild: true
+  sharp: true
+  workerd: true
+
+# A cooldown on newly published versions. A compromised release is usually noticed and
+# unpublished within hours, and installing inside that window is how a supply-chain compromise
+# reaches a build. Seven days, in minutes. A version newer than that is refused, and pnpm records
+# any bypass in a minimumReleaseAgeExclude block rather than letting it through quietly.
+#
+# The cost is a security fix waiting up to a week. An explicit `pnpm add pkg@version` still
+# installs it, and the exception is written down rather than assumed.
+#
+# Read by pnpm 10.16 and later. An older pnpm, which the `>=9` in package.json's engines allows,
+# ignores this key and installs without a cooldown.
+minimumReleaseAge: 10080

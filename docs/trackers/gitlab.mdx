@@ -1,0 +1,85 @@
+---
+title: "GitLab"
+description: "Connect GitLab, on gitlab.com or your own server, so each report becomes an issue in the project you choose."
+noindex: true
+---
+
+## Create a token
+
+Open [gitlab.com/-/user_settings/personal_access_tokens](https://gitlab.com/-/user_settings/personal_access_tokens)
+(on your own server: avatar, **Preferences**, **Access tokens**). Name the token Burnside Steps,
+tick the `api` scope, create it and copy it. A project access token with `api` also works and
+reaches only that project. Issues are filed as the token's owner.
+
+## Add it to the relay
+
+In the dashboard, open **Integrations**, choose GitLab, paste the token into **API key** and save. **Replace API key** swaps in a new token without breaking the projects that use it.
+The relay sends the token only to gitlab.com or a host you've allowed. On Hosted, which reaches
+gitlab.com, it checks the token and names the connection after its user. On a relay you run, a
+token's server is set per project, so the relay can't check it when you add it: the connection is
+named after the token's last four characters, and a wrong token shows up as failing reports.
+
+You can add several connections for a tracker; each project chooses one, and a project that chooses none
+uses the first one added.
+
+## Choose where issues go
+
+Open the project, go to **Where feedback goes**, and choose GitLab.
+
+<ParamField path="Connection" type="select">
+  The token this project files through.
+</ParamField>
+<ParamField path="Project id or path" type="string" required>
+  A path like `acme/website` or the numeric project ID. The field suggests projects you're a member
+  of.
+</ParamField>
+<ParamField path="Host" type="string">
+  Only for your own server, like `gitlab.example.com`. It must be
+  [allowed first](#your-own-gitlab-server).
+</ParamField>
+<ParamField path="Labels" type="string">
+  Optional. Comma-separated labels added to every issue.
+</ParamField>
+<ParamField path="Assignees" type="string">
+  Optional. Comma-separated numeric user ids (shown as User ID on a profile), not usernames.
+</ParamField>
+
+## Labels from your tags
+
+Each [tag](/project-settings#tags) a reporter picks is added as a label of the same name, after the
+project's own labels, without duplicates.
+
+A label that doesn't exist yet is created in the tag's color. One that already exists keeps the
+color it has. If the token can't create labels, GitLab makes the label itself, in its default color.
+
+## Where the screenshot ends up
+
+The relay uploads the screenshot to the GitLab project and embeds it in the issue, where it stays.
+If the upload fails, the issue is still filed and says `Screenshot upload failed.`
+
+## Your own GitLab server
+
+Hosted files only to gitlab.com. To file to your own GitLab server, run your own relay.
+
+gitlab.com needs no setup. For your own server, add its hostname to `GITLAB_ALLOWED_HOSTS` on your
+relay. Until then, the dashboard won't save a project naming it and the relay won't file to it.
+
+- A comma-separated list of exact hostnames, with no scheme, path or port. `example.com` doesn't
+  allow `gitlab.example.com`.
+- The relay connects over HTTPS and never follows redirects.
+- `localhost` and literal private IP addresses are refused even when listed.
+
+<Tabs>
+  <Tab title="Cloudflare">
+    Add this to `relay/wrangler.jsonc`, then run `pnpm run deploy`. The server must be reachable from the
+    public internet.
+
+    ```jsonc
+    "vars": { "GITLAB_ALLOWED_HOSTS": "gitlab.example.com" }
+    ```
+  </Tab>
+  <Tab title="Node">
+    Add `GITLAB_ALLOWED_HOSTS=gitlab.example.com` to `.env` and restart the relay (with Docker,
+    `docker compose up -d`).
+  </Tab>
+</Tabs>

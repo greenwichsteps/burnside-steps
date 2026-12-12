@@ -1,0 +1,166 @@
+---
+title: "Self-host on Node"
+description: "Run the Burnside Steps relay on your own server with Docker or Node, with no Cloudflare account."
+noindex: true
+---
+
+The relay runs as one Node process on your own server, behind a TLS reverse proxy (Caddy, nginx or Cloudflare Tunnel). Settings live in one JSON file and screenshots on disk.
+
+## Install
+
+<Tabs>
+  <Tab title="Docker">
+    The image `ghcr.io/greenwichsteps/burnside-relay` runs on `linux/amd64` and `linux/arm64`.
+
+    <Steps>
+      <Step title="Create docker-compose.yml">
+        ```yaml
+        services:
+          relay:
+            image: ghcr.io/greenwichsteps/burnside-relay:latest
+            ports:
+              - "127.0.0.1:8787:8787"
+            env_file: .env
+            volumes:
+              - ./data:/data
+            restart: unless-stopped
+        ```
+
+        On Linux, create the data folder for the relay's user before the first start, or the relay
+        can't write to it: `mkdir -p data && sudo chown 10001 data`.
+
+        To run your own changes, clone the repository and use `docker compose up --build`.
+      </Step>
+      <Step title="Create .env next to it">
+        ```bash
+        PUBLIC_BASE_URL=https://feedback.example.com
+        ADMIN_SETUP_TOKEN=<at least 24 random characters, for example from openssl rand -hex 32>
+        ```
+      </Step>
+      <Step title="Start it">
+        ```bash
+        docker compose up -d
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Without Docker">
+    You need `git`, Node 24 (or 26 and later) and pnpm 9 or later.
+
+    <Steps>
+      <Step title="Clone and build">
+        ```bash
+        git clone https://github.com/greenwichsteps/burnside-steps.git
+        cd burnside-steps
+        pnpm install
+        pnpm --dir relay prepack
+        ```
+
+        `prepack` builds the widget, dashboard and server. Without it there's no `relay/dist/server.js` to run.
+      </Step>
+      <Step title="Create .env">
+        ```bash
+        DATA_DIR=./data
+        PUBLIC_BASE_URL=https://feedback.example.com
+        ADMIN_SETUP_TOKEN=<at least 24 random characters, for example from openssl rand -hex 32>
+        ```
+      </Step>
+      <Step title="Start it">
+        ```bash
+        set -a; . ./.env; set +a
+        node relay/dist/server.js
+        ```
+
+        Don't put the token in front of the command: it would stay in your shell history. Run it under systemd or pm2.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+Point your TLS proxy at port 8787 and set `PUBLIC_BASE_URL` to its https origin. The dashboard needs HTTPS.
+Keep port 8787 closed to the internet: run with Node, the relay listens on every network interface,
+and reached directly it serves plain HTTP and bypasses the proxy. The Docker example above already
+publishes it on `127.0.0.1` only.
+
+Then set `TRUSTED_PROXIES` to the one address your proxy reaches the relay from. The relay then
+reads each visitor's address from that proxy's `X-Forwarded-For`, so per-visitor rate limits apply
+per visitor. Without it, the relay sees every request as coming from the proxy.
+
+| Where the proxy runs | Set `TRUSTED_PROXIES` to |
+| --- | --- |
+| Same machine, relay run with Node | `127.0.0.1` |
+| Same machine, relay in Docker | The Docker network's gateway: `docker network inspect <project>_default --format '{{(index .IPAM.Config 0).Gateway}}'` |
+| Another container | That container's address. Give it a fixed one on the Compose network. |
+
+<Warning>
+  Trust only an address your proxy alone can connect from. Anyone else who reaches the relay from a
+  trusted address can set `X-Forwarded-For` to anything and escape the rate limits. Keep the port
+  published on `127.0.0.1` (as above) when you trust the Docker gateway, and don't trust a whole
+  network range.
+</Warning>
+
+## Set it up
+
+<Steps>
+  <Step title="Claim the dashboard">
+    Open `https://feedback.example.com/admin`, enter the setup token, choose a password of at least 8 characters, and choose **Save and continue**. Then remove the token: see [Upgrading and maintenance](/maintenance#the-setup-token).
+  </Step>
+  <Step title="Connect a tracker and create a project">
+    Follow the **Get set up** card on **Projects**. Token permissions are on [Linear](/trackers/linear), [GitHub](/trackers/github) and [GitLab](/trackers/gitlab).
+  </Step>
+  <Step title="Add the widget">
+    Copy the tag from the project's **Install** section into your site before `</body>`:
+
+    ```html
+    <script src="https://feedback.example.com/widget.js" type="module" data-project="your-project-id"></script>
+    ```
+
+    See [Add the widget to your site](/add-widget).
+  </Step>
+  <Step title="Check it works">
+    Send a report from your site and check the issue arrives with its screenshot.
+  </Step>
+</Steps>
+
+## Environment variables
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PORT` | `8787` | Listen port. |
+| `DATA_DIR` | `./data` (`/data` in Docker) | Holds `config.json`, `shots/` and an optional `favicon.svg`. |
+| `PUBLIC_BASE_URL` | `http://localhost:$PORT` | Your public https origin, for screenshot URLs and CORS. Set it. |
+| `TRUSTED_PROXIES` | none | The address your reverse proxy reaches the relay from (comma-separated if several). IPv4 ranges are accepted but trust everything in them. Set it, or every visitor shares one rate limit. An invalid entry stops the relay at startup. |
+| `ADMIN_SETUP_TOKEN` | none | Claims the dashboard. At least 24 characters. |
+| `SHOT_SIGNING_KEY` | none | Signs screenshot URLs. Hex or standard base64. It isn't checked at startup: with any other value, GitHub issues say the screenshot upload failed. |
+| `SHOT_RETENTION_DAYS` | `0` | Days to keep screenshots. `0` keeps them. |
+| `SUBMIT_NONCE_KEY` | none | Requires each report to carry a short-lived ticket, which the widget asks the relay for when the reporter presses Submit. Same format as `SHOT_SIGNING_KEY`. |
+| `GITLAB_ALLOWED_HOSTS` | none | Comma-separated self-managed GitLab hosts. See [GitLab](/trackers/gitlab). |
+| `LINEAR_TOKEN` | none | A Linear key used when none is saved in the dashboard. |
+| `LINEAR_OAUTH_CLIENT_ID` | none | With the next two, turns on [Connect Linear](/trackers/linear). |
+| `LINEAR_OAUTH_CLIENT_SECRET` | none | Your Linear OAuth app's client secret. |
+| `LINEAR_OAUTH_REDIRECT_URI` | none | `https://<relay-host>/admin/oauth/linear/callback`, as registered with Linear. |
+| `PROJECT_MAP` | none | Projects as a JSON object, used while the dashboard has none saved. |
+
+Rotating secrets is covered in [Upgrading and maintenance](/maintenance).
+
+## Data and backups
+
+`DATA_DIR/config.json` holds project settings, tracker tokens and the dashboard password hash, written with `0600` permissions. Keep `DATA_DIR` private and back it up whole.
+
+## Screenshots
+
+Only GitHub projects store screenshots here ([why](/trackers/github)), under `DATA_DIR/shots/`, served from `/api/shot/...`. Set `SHOT_RETENTION_DAYS` to delete older ones: the relay sweeps at startup and every six hours.
+
+<Warning>
+  Changing or removing `SHOT_SIGNING_KEY` later breaks the image in every issue already filed.
+</Warning>
+
+## Your own icon
+
+Put an SVG named `favicon.svg` in `DATA_DIR`. The relay uses it at once with no restart, and never runs a script inside it. Delete it to go back.
+
+## Compression and health checks
+
+The relay compresses its own JavaScript, CSS, HTML, JSON and SVG (brotli or gzip), so your proxy needs no compression setting. For uptime monitoring, use `GET /api/health`: see [Health checks](/maintenance#health-checks).
+
+If Burnside Steps is useful to you, you can chip in to the [Coffee Fund](https://buy.stripe.com/4gMcN45651zXdLV3Me4Rq0f). It's optional and changes nothing about what you get.

@@ -1,0 +1,46 @@
+# Agent tooling config, as a directory so anything it gains later stays out too. Un-ignore a
+# specific path here if project-level agent config should ever be shared.
+.claude/
+node_modules/
+.DS_Store
+relay/public/*
+!relay/public/.gitkeep
+# Unanchored on purpose: `.dev.vars` is the file wrangler reads secrets from, beside a Worker's
+# wrangler config (relay/.dev.vars), and an unanchored rule matches it in any package. `.wrangler/`
+# is local miniflare state, which after a single admin claim holds the PBKDF2 credential record and
+# the admin:signing-key HMAC.
+#
+# The `.example` negation must stay BELOW the `.dev.vars.*` rule that would otherwise swallow the
+# tracked relay/.dev.vars.example, the template local dev copies its variables from.
+.dev.vars
+.dev.vars.*
+!**/.dev.vars.example
+.wrangler/
+relay/dist/
+
+# What docker-compose.yml's `env_file: .env` reads, and what the Docker self-hosting quickstart
+# tells operators to create at the repo root. Holds ADMIN_SETUP_TOKEN (the secret that gates
+# claiming the admin panel) and optionally SHOT_SIGNING_KEY.
+.env
+
+# What DATA_DIR defaults to (relay/src/node/env.ts) and what docker-compose.yml's `./data:/data`
+# bind mount and docs/self-host-node.mdx's quickstart both tell an operator to create next to
+# docker-compose.yml, i.e. the repo root on the clone route. DATA_DIR/config.json holds project
+# config, integration tokens, and the admin password hash, and the docs say to keep it private.
+# Without this, `git add . && git commit && git push` on a fork publishes it.
+#
+# Deliberately unanchored, so it matches a `data` directory at ANY depth and not just the repo
+# root: the no-Docker quickstart says `DATA_DIR=./data`, so an operator who runs the relay from
+# inside relay/ produces relay/data/, which an anchored `/data/` would miss. Nothing tracked is
+# named `data`; if a package ever needs one, this rule will swallow it silently, and
+# `git status --ignored` is how you would find that.
+data/
+
+# docker-compose.override.yml is loaded automatically by Compose with no flag, and is the
+# Compose-native place to customise a stack you did not author, which is exactly the position
+# the self-hosting docs put an operator in. That makes it an obvious home for an inline
+# ADMIN_SETUP_TOKEN. Same class as the two rules above. `.env.*` covers the variants operators
+# keep beside .env (.env.local, .env.production, .env.backup); .env itself is matched above.
+docker-compose.override.yml
+.env.*
+*.tsbuildinfo

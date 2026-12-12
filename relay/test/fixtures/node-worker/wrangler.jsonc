@@ -1,0 +1,6 @@
+// Fixture: a Worker that reaches for Node, scanned by test/worker-runtime.spec.ts.
+{
+  "name": "fixture-node-worker",
+  "main": "./index.js",
+  "compatibility_date": "2026-07-14"
+}

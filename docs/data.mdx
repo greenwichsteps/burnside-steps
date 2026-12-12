@@ -1,0 +1,109 @@
+---
+title: "What data is sent, and where"
+description: "What the widget collects, what the relay removes before filing, and where reports and screenshots are stored."
+noindex: true
+---
+
+## Who receives it
+
+- **Self-hosted:** your relay, then your tracker. Nothing reaches us.
+- **Hosted:** our relay at `app.burnsidesteps.com`, then your tracker. We don't store IP addresses.
+  The [privacy page](https://burnsidesteps.com/privacy) lists everything we hold.
+
+## What leaves the browser
+
+Apart from re-fetching the fonts and images the page has already loaded, to draw them into the screenshot, the widget talks only to its relay:
+
+| Request | When | Carries |
+| --- | --- | --- |
+| Screenshot code | The camera button is hovered or focused, or Comment appears | Nothing about the visitor |
+| `/api/widget-config` | The button is visible, the form opens, or in `key` mode the link has a query string | Project id |
+| `/api/gate` | `key` mode, when the link has a query string | Project id, access key |
+| `/api/ticket` | Submit | Project id |
+| `/api/submit` | Submit | The report and screenshot |
+
+None of these happen before `start()` when the embed has `data-consent="deferred"`. A dry run never sends the
+report.
+
+A report contains:
+
+- Title, description, reporter name and tags.
+- The full page address.
+- Window size, pixel density and pin position.
+- A JPEG of the visible screen, minus masked elements.
+- Up to 50 recent [console entries](/widget-reference#the-console-buffer), unless `data-console="off"`.
+- Selected text, when the reporter comments on it.
+- The widget version, a random report id, and any font hosts the screenshot skipped. The report id
+  is the issue's last line; the dashboard's **Screenshots** tab finds a report's screenshot by it.
+
+The relay reduces the browser's `User-Agent` header to an operating system and browser name.
+
+A screenshot never contacts a host the page hasn't already loaded from. If the page names a font
+service, such as Google Fonts, that it hasn't loaded anything from yet, those fonts are left out,
+and the issue says the text may wrap differently. Details are in [How the screenshot is taken](/widget-reference#how-the-screenshot-is-taken).
+
+## What the relay removes
+
+The same rules apply on Hosted and on a relay you run.
+
+- The access key's parameter is deleted from the page address, and its value is replaced with
+  `[redacted]` anywhere else in the issue.
+- In the page address, and in addresses inside console lines and selected text, a user name and
+  password are removed.
+- A query or fragment parameter becomes `REDACTED` when its value is 32 characters or longer, or its
+  name is one of `token`, `access_token`, `id_token`, `refresh_token`, `auth`, `authorization`,
+  `code`, `key`, `apikey`, `api_key`, `secret`, `client_secret`, `password`, `passwd`, `pwd`,
+  `session`, `sessionid`, `sid`, `sig`, `signature`, `email`, `otp`, `state`, `nonce`, or contains
+  `token`, `password`, `passwd`, `secret`, `apikey` or `credential` (such as `reset_password_token`).
+  Case, `_` and `-` are ignored. Add names with [`redactParams`](/project-settings#stored-fields). In a hash route such as `#/reset?token=…`,
+  the route is kept like any page path, and what follows the `?` counts as parameters.
+- Console lines and selected text also lose, by the same list of names, a parameter after `?`, `&`,
+  `#` or `;` that isn't part of a full address, and a JSON value such as `"email":"…"`. In logged
+  JSON, `code`, `state` and `key` are kept when the value looks like a diagnostic (such as
+  `ERR_BAD_REQUEST`). After `Authorization:`, the `Bearer` or `Basic` token is removed; elsewhere,
+  only a token that looks like a credential is. Other text is filed as written.
+- Text the reporter types is filed as written, except a description under selected text, which is
+  cleaned like the selected text.
+- An `@name` in anything the visitor wrote gets an invisible space after the `@`, so it doesn't
+  notify anyone in your tracker, and a line starting with `/` is escaped so it can't run a GitLab
+  quick action. Both read the same in the issue. Addresses such as `medium.com/@name` are left as
+  they are.
+- The visitor's IP address is used only for [rate limits](/project-settings#rate-limits) and isn't
+  put in the issue.
+
+## What stays in the visitor's browser
+
+| Value | Storage | Lasts | Leaves the device |
+| --- | --- | --- | --- |
+| Button position, per project (`bs-rail-top:<project>`) | `localStorage` | Until cleared | No |
+| `?feedback=on` grant (`bs-feedback-on`) | `sessionStorage` | Until the tab closes | No |
+| `key` mode unlocked, per project (`bs-key-ok:<project>`) | `sessionStorage` | Until the tab closes | No |
+| Last name typed (`bs-name`) | `sessionStorage` | Until the tab closes | In reports they send |
+
+The widget sets no cookies.
+
+## Where screenshots are stored
+
+Linear and GitLab hold the screenshot with the issue; the relay keeps no copy. For GitHub, the relay
+stores it and links to it ([details](/trackers/github#where-the-screenshot-ends-up)):
+
+| Setup | Stored in | Kept |
+| --- | --- | --- |
+| Hosted Free | Our storage, European Union | 90 days |
+| Hosted Pro | Our storage, European Union | Until you delete it or close your account |
+| Cloudflare | Your R2 bucket | Until you remove it or add a lifecycle rule |
+| Node | `DATA_DIR/shots/` | Until you remove it or set `SHOT_RETENTION_DAYS` |
+
+A relay you run never deletes screenshots on its own. On Hosted Free, an account over its storage
+limit stops storing new screenshots, and reports arrive without them. The dashboard's
+**Screenshots** tab finds and deletes stored screenshots by project or by report.
+
+## Other records the relay keeps
+
+- Project settings and tracker connections. Tokens never reach the browser.
+- Each report's outcome, for a day, so a retry doesn't file twice.
+- When each project last received a report.
+- When each project's tracker last refused a report.
+- On Hosted, how much screenshot storage each account uses.
+
+The issue itself lives in your tracker, and Burnside Steps can't change or remove it.

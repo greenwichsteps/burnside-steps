@@ -1,0 +1,85 @@
+---
+title: "Add the widget to your site"
+description: "Paste the script tag, choose who sees the feedback button, allow it in your Content Security Policy, and check that reports arrive."
+noindex: true
+---
+
+## The script tag
+
+Copy your project's tag from its **Install** section in the dashboard. On a relay you run yourself:
+
+```html
+<script src="https://<relay-host>/widget.js" type="module" data-project="<project-id>"></script>
+```
+
+On Hosted, it also carries `data-relay` with your account id:
+
+```html
+<script src="https://app.burnsidesteps.com/widget.js" type="module" data-project="<project-id>" data-relay="https://app.burnsidesteps.com/t/<tenant-id>"></script>
+```
+
+<Warning>
+  Keep `type="module"`, or the widget doesn't run. You don't need `defer`.
+</Warning>
+
+Paste it before `</body>` on every page that should show the button, or once in a shared layout or your site builder's custom-code setting. The project's **Site addresses** must include the page's exact origin. Every attribute is in the [widget reference](/widget-reference#attributes).
+
+## Choose who sees the button
+
+Set this per project under **Who sees the widget**; the tag's `data-mode` follows it.
+
+| Choice | `data-mode` | The button shows |
+| --- | --- | --- |
+| Everyone | `on` (default, no attribute) | on every page |
+| People with the feedback link | `query` | after a page is opened with `?feedback=on`, in that tab, until it's closed |
+| Only when your code shows it | `manual` | when your code calls `window.BurnsideSteps.show()` |
+| People with an access key | `key` | only to visitors arriving through a link with the project's access key |
+
+See [Visibility modes](/widget-reference#visibility-modes). If your site has a consent banner, tick **This site uses a consent banner** under **Who sees the widget**: see [Waiting for consent](/widget-reference#waiting-for-consent).
+
+## Content Security Policy
+
+If your site sends a `Content-Security-Policy` header, add these:
+
+| Directive | Value | Needed for |
+| --- | --- | --- |
+| `script-src` | your relay's origin | Loading the script |
+| `connect-src` | your relay's origin, plus any host your page loads images or fonts from | Sending the report, and drawing images and fonts into the screenshot |
+| `img-src` | `data:` | Taking the screenshot |
+
+Your relay's origin is the host in the tag's `src`, such as `https://feedback.example.com` or `https://app.burnsidesteps.com`. With `default-src`, the same values apply to it.
+
+```text
+Content-Security-Policy:
+  script-src 'self' https://feedback.example.com;
+  connect-src 'self' https://feedback.example.com;
+  img-src 'self' data:;
+```
+
+<AccordionGroup>
+  <Accordion title="Without img-src data:, there's no screenshot">
+    The report still sends, without the screenshot, and the browser console names the directive.
+  </Accordion>
+  <Accordion title="Images and fonts from another host need connect-src">
+    The capture fetches the page's images and fonts again, to draw them. Add each host they come from to `connect-src` (for Google Fonts, `https://fonts.googleapis.com https://fonts.gstatic.com`). Otherwise those images come out as gray boxes in the screenshot, and the text uses other fonts.
+  </Accordion>
+  <Accordion title="You don't need style-src 'unsafe-inline'">
+    The widget's CSS is a constructed stylesheet, which a strict `style-src` allows. Only a browser too old for those falls back to an inline `<style>`, and shows the widget unstyled.
+  </Accordion>
+  <Accordion title="A worker-src violation is harmless">
+    The capture may try a worker from a `blob:` URL to shrink images. Without `blob:` in `worker-src` the browser logs one refusal per page load and the screenshot is still taken. Add `blob:` to `worker-src` to silence it.
+  </Accordion>
+</AccordionGroup>
+
+## Check it works
+
+<Steps>
+  <Step title="Send a test report">
+    Open a page at one of the project's site addresses (add `?feedback=on` in `query` mode). Press the camera button, place the pin on the screenshot, add a title and press **Submit**. The button reads **Submitted**.
+  </Step>
+  <Step title="Find the issue">
+    The issue appears in your tracker with the screenshot. GitHub needs storage on the relay: see [GitHub](/trackers/github).
+  </Step>
+</Steps>
+
+If nothing appears, see [Troubleshooting](/troubleshooting).

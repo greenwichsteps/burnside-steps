@@ -1,0 +1,40 @@
+---
+title: "Plans"
+description: "What Self-hosted, Hosted Free and Hosted Pro each give you, side by side."
+noindex: true
+---
+
+Self-hosting is free with every feature. The hosted plans are for when you would rather we ran the
+relay for you.
+
+| | Self-hosted | Hosted Free | Hosted Pro |
+| --- | --- | --- | --- |
+| **Projects and capture** | | | |
+| Projects | Unlimited | 3 | Unlimited |
+| Linear, GitHub, GitLab | all three | all three, GitLab on gitlab.com | all three, GitLab on gitlab.com |
+| Screenshot, console log, viewport | yes | yes | yes |
+| Your own tags | yes | yes | yes |
+| **Branding** | | | |
+| "Powered by Burnside Steps" badge | shown, you can turn it off | shown | shown, you can turn it off |
+| Your own widget color per project | yes | no | yes |
+| **Your data** | | | |
+| Screenshot retention | yours to set | 90 days | until you delete it or close your account |
+| Where screenshots for GitHub are stored | your own server or Cloudflare account | our storage, in the EU | our storage, in the EU |
+| Screenshot storage | yours to set | 2 GB, then GitHub reports are filed without screenshots until older ones age out | no limit |
+| **Running it** | | | |
+| Who deploys and patches | you | us | us |
+| Updates | all, always | all, always | all, always |
+| **Cost** | | | |
+| Price | Free | $0 | $99 a year or $12 a month |
+
+Hosted Pro pays for us to run the relay. Self-hosting has no paid tier, and every feature is already
+in the free software. To turn the badge off, see
+[The badge](/project-settings#the-badge).
+
+## Screenshot retention
+
+Retention applies only to screenshots the relay stores, which means GitHub projects ([why](/trackers/github)). The issue itself is never touched.
+
+- **Hosted Free:** a nightly job deletes screenshots older than 90 days, so one can outlive the window by a day or more.
+- **Hosted Pro:** kept until you delete them or close your account. If Pro ends, the account returns to Hosted Free and screenshots older than 90 days are deleted.
+- **Self-hosted:** your relay keeps them until you remove them, unless you set an [R2 lifecycle rule](/self-host-cloudflare) or [`SHOT_RETENTION_DAYS`](/self-host-node).

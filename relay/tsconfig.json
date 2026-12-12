@@ -1,0 +1,1 @@
+{ "extends": "../tsconfig.base.json", "compilerOptions": { "lib": ["ES2022", "WebWorker"], "types": ["@cloudflare/workers-types"], "allowJs": true }, "include": ["src", "test", "test-workers", "scripts"] }

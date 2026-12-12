@@ -1,0 +1,69 @@
+/* Burnside Steps docs. Mintlify renders the chrome; this file declares the custom faces
+   docs.json cannot load, points headings and code at them, and draws table rules. Color
+   is not set here at all: it comes from docs.json's `colors` block.
+   No unused custom properties: they read as coverage that isn't there.
+
+   Kept minimal on purpose: every rule here depends on Mintlify's DOM, so the smaller
+   this file is, the less of it can rot when they ship a redesign. */
+
+/* Both non-body faces are declared here rather than in docs.json. docs.json has a font
+   slot for body and heading only, so the mono has none, and its heading slot does not
+   honor a custom source: Canela set there never loads, and headings fall back to the
+   body face. docs.json carries only the body font, which it does load. */
+@font-face {
+  font-family: "Canela";
+  src: url("/fonts/Canela-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "GT America Mono";
+  src: url("/fonts/GT-America-Mono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Canela is a display face, so it goes on the large headings only. h4 and below stay
+   on GT America, which is also the body face, so they simply inherit. */
+h1,
+h2,
+h3 {
+  font-family: "Canela", Georgia, serif;
+}
+
+code,
+pre {
+  font-family: "GT America Mono", ui-monospace, monospace;
+}
+
+/* Table rows. Mintlify draws a 1px line under each body row in a color within a few
+   steps of the page background, so the lines are there and cannot be seen, and a wide
+   table reads as loose text. Draw them from the text color instead, which holds in
+   both themes without naming a color here, and give the header a firmer line than
+   the rows. The lines sit on the cells, not the rows: in the dark theme a header row's
+   own color is still the light theme's ink, and only its cells carry the text color. */
+table thead th {
+  border-bottom: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+}
+
+table tbody td {
+  border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+
+table th,
+table td {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+}
+
+/* Section rows inside a table: a row whose first cell is only bold text and whose other
+   cells are empty, as on the plans page. Without this they are spaced and ruled exactly
+   like the rows they group. Give each one room above it and the header's firmer line
+   below it, so it reads as a heading for the rows that follow. */
+table tbody tr:has(> td:first-child > strong:only-child):has(> td:nth-child(2):empty) > td {
+  padding-top: 1.75rem;
+  border-bottom-color: color-mix(in srgb, currentColor 32%, transparent);
+}

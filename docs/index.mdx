@@ -1,0 +1,47 @@
+---
+title: "Overview"
+description: "What Burnside Steps is, how a report reaches your tracker, and which setup to choose."
+noindex: true
+---
+
+Burnside Steps is a feedback button for your website. A visitor drops a pin on a screenshot of the
+page and writes a note, and the report becomes an issue in Linear, GitHub or GitLab. You add it to a site
+with one script tag.
+
+## How a report flows
+
+1. **Widget.** The script on your site shows the feedback button. It captures the screenshot, the
+   page address, the browser and viewport, and recent console messages.
+2. **Relay.** The widget sends the report to the relay, the small server that holds your tracker
+   token and files issues. The token never reaches the browser.
+3. **Tracker issue.** The relay files an issue in your tracker, with the screenshot and your tags as
+   labels.
+4. **Your agent.** You, or a coding agent that works from your tracker, pick up the issue like any
+   other.
+
+You manage projects and tracker connections in the dashboard, a web page served by the relay.
+
+## Which setup is for me?
+
+| | Best for | You run | Cost |
+| --- | --- | --- | --- |
+| **Hosted** | Working in minutes | Nothing | Free, or Pro at $99 a year |
+| **Self-host on Cloudflare** | Your data in your own Cloudflare account | One Worker | Free |
+| **Self-host on Node** | Your own server, no Cloudflare | Node or Docker | Free |
+
+Self-hosting is free with every feature. [Plans](/plans) compares all three side by side.
+
+<CardGroup cols={2}>
+  <Card title="Quickstart: Hosted" icon="rocket" href="/quickstart-hosted">
+    Sign in, connect a tracker and paste one line.
+  </Card>
+  <Card title="Self-host on Cloudflare" icon="cloud" href="/self-host-cloudflare">
+    Deploy the relay as a Cloudflare Worker.
+  </Card>
+  <Card title="Self-host on Node" icon="server" href="/self-host-node">
+    Run the relay with Docker or Node on your own server.
+  </Card>
+  <Card title="Add the widget to your site" icon="code" href="/add-widget">
+    The script tag, who sees the button, and your Content Security Policy.
+  </Card>
+</CardGroup>

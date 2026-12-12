@@ -1,0 +1,49 @@
+# Dependency updates. Without them a lockfile goes stale with open advisories and nobody knows.
+#
+# Forks inherit this too, deliberately: a fork's widget bundle runs on its own customers' pages,
+# and it carries the same dependencies this repo does.
+version: 2
+updates:
+  # Grouped rather than one PR per package: the point is a reviewable weekly diff, not a queue of
+  # twenty branches nobody reads. Production dependencies stay ungrouped and separate, because
+  # those are the ones that reach an artifact and each deserves its own look.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    # Matched to pnpm-workspace.yaml's `minimumReleaseAge: 10080`, which is the same seven days in
+    # minutes. Without this the two settings disagree and the disagreement is a weekly CI failure:
+    # Dependabot opens a PR for a version published yesterday, pnpm refuses to put it in the
+    # lockfile, and `update_files` dies as `unknown_error` with no explanation of the cause. The
+    # same PR would succeed untouched a day or two later, which is what makes it noise rather than
+    # a signal.
+    #
+    # This changes only WHEN a PR is opened, never which ones. A version still arrives; it arrives
+    # once the cooldown pnpm already enforces has elapsed, so the PR can actually build.
+    cooldown:
+      default-days: 7
+    groups:
+      dev-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+
+  # Every third-party action is pinned to a commit SHA, including in a job holding packages: write.
+  # Dependabot updates SHA pins too, and keeps the readable version in a trailing comment, so
+  # pinning to SHAs does not mean freezing them forever.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  # The base image and the Dockerfile frontend are pinned by digest. Same argument as above.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    # Digests and minors, not majors. A Node major fails the image build in CI, correctly, and
+    # would keep doing so every week. It is a deliberate move (engines, the runtime the relay is
+    # tested on, what a self-hoster's image contains), not something to arrive as a routine bump.
+    ignore:
+      - dependency-name: node
+        update-types: [version-update:semver-major]

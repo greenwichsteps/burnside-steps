@@ -1,0 +1,115 @@
+---
+title: "Linear"
+description: "Connect Linear so each report becomes an issue in the team you choose."
+noindex: true
+---
+
+## Create a token
+
+<Steps>
+  <Step title="Open your API keys">
+    In Linear, open **Settings**, then **Account**, then **Security and Access**
+    ([linear.app/settings/account/security](https://linear.app/settings/account/security)).
+  </Step>
+  <Step title="Create the key">
+    Choose **New API key**, name it Burnside Steps, and give it full access, or write and
+    create-issue access on the teams that will receive feedback.
+  </Step>
+  <Step title="Copy it">
+    Copy the key (it starts with `lin_`).
+  </Step>
+</Steps>
+
+Issues are filed as the key's owner, so use a shared account if you don't want them under your name.
+You can also [sign in to Linear](#connect-linear-with-a-sign-in) instead of creating a key.
+
+## Add it to the relay
+
+In the dashboard, open **Integrations**, choose Linear, paste the key into **API key** and save.
+The relay names the connection after the workspace. **Check again** tests a saved key, and
+**Replace API key** swaps in a new one without breaking the projects that use it.
+
+Each saved key or sign-in is a connection. You can add several for a tracker, each project chooses one,
+and a project that chooses none uses the first one added. On a relay you run, the `LINEAR_TOKEN`
+environment variable can supply the first key; a key saved in the dashboard replaces it.
+
+## Choose where issues go
+
+Open the project, go to **Where feedback goes**, and choose Linear.
+
+<ParamField path="Connection" type="select">
+  The key or sign-in this project files through.
+</ParamField>
+<ParamField path="Linear team" type="select" required>
+  The team issues are created in.
+</ParamField>
+<ParamField path="Linear project" type="select">
+  Issues are also added to this Linear project. Leave it at **No project** to file in the
+  team only.
+</ParamField>
+
+If a team or project is missing from the list, choose **Enter ids by hand**. To copy an id, open the
+team or project in Linear, press Ctrl K (⌘K on a Mac) and choose **Copy model UUID**.
+
+## Labels from your tags
+
+Each [tag](/project-settings#tags) a reporter picks becomes a Linear label of the same name in the
+issue's team, matched ignoring case. A missing label is created with the tag's color. If the key
+can't create it, or Linear refuses the issue over a label, the issue is filed without it.
+
+## Where the screenshot ends up
+
+The relay uploads the screenshot to Linear and embeds it in the issue, where it stays for as long as
+the issue does. If the upload fails, the issue is still filed and says `Screenshot upload failed.`
+
+## Connect Linear with a sign-in
+
+A person can sign in to Linear from **Integrations** or a project page instead of pasting a key.
+The relay asks only for permission to read and create issues, and files issues under that person's
+name.
+
+- Any project can use the sign-in, and pasted keys keep working beside it.
+- The relay renews access as needed, including for idle sign-ins.
+- If Linear access is removed, the project page offers **Reconnect**.
+- **Disconnect** removes the connection and revokes its access in Linear.
+
+### Offer the sign-in on a relay you run
+
+<Steps>
+  <Step title="Create the application">
+    In Linear, open **Settings**, then **API**, then **OAuth applications**, and create one.
+  </Step>
+  <Step title="Set its callback URL">
+    Use `https://<relay-host>/admin/oauth/linear/callback`, with the address people reach your relay
+    at.
+  </Step>
+  <Step title="Give the relay its details">
+    Set all three, then deploy or restart. On Cloudflare, set the secret with
+    `pnpm --dir relay exec wrangler secret put LINEAR_OAUTH_CLIENT_SECRET` and put the other two in
+    `vars` in `relay/wrangler.jsonc`. On Node, add all three to `.env`.
+
+    | Setting | Value |
+    | --- | --- |
+    | `LINEAR_OAUTH_CLIENT_ID` | The application's client ID. |
+    | `LINEAR_OAUTH_CLIENT_SECRET` | The client secret. Set it as a secret. |
+    | `LINEAR_OAUTH_REDIRECT_URI` | The callback URL, exactly as registered. The relay never derives it from the request. |
+  </Step>
+</Steps>
+
+<AccordionGroup>
+  <Accordion title="Optional on Cloudflare: renew sign-ins one at a time">
+    Without the `LINEAR_REFRESH` binding, two renewals of one sign-in can very rarely collide and
+    leave it needing a reconnect. Two quick sign-ins can also rarely add a duplicate connection;
+    remove it on **Integrations**. To add the binding, put this in `relay/wrangler.jsonc` and deploy
+    (if a `migrations` list exists, append the entry with its own tag):
+
+    ```jsonc
+    "durable_objects": {
+      "bindings": [{ "name": "LINEAR_REFRESH", "class_name": "LinearRefresh" }]
+    },
+    "migrations": [
+      { "tag": "v1", "new_sqlite_classes": ["LinearRefresh"] }
+    ]
+    ```
+  </Accordion>
+</AccordionGroup>

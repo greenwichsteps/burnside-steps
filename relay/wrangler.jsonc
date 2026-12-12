@@ -1,0 +1,59 @@
+{
+  // The forkable template. It deliberately declares no account_id, no routes and no KV id, so
+  // each fork supplies its own. `pnpm run deploy` uses this file.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "burnside-steps",
+  "main": "./src/index.ts",
+  "compatibility_date": "2026-07-14",
+  // Workers Logs are opt-in. Without this block nothing a Worker prints is retained: console
+  // output is visible only to someone running `wrangler tail` at that exact moment, so any
+  // failure reported by a log line is unreadable after the fact.
+  //
+  // invocation_logs is false DELIBERATELY, and it matters as much as the enable. The invocation
+  // log captures the request, response, metadata and headers, and Cloudflare does not document
+  // whether the client IP is among them. Custom console output carries no IP -- no console.*
+  // statement in this Worker references one, every CF-Connecting-IP read feeds a rate-limiter key
+  // and is discarded -- so retaining only custom logs keeps what an operator needs to read without
+  // writing visitors' IP addresses to a log.
+  //
+  // The cost is request-level observability (which paths error, latency), which nothing here
+  // depends on. Before turning invocation_logs on, check whether its records include the IP.
+  "observability": {
+    "enabled": true,
+    "logs": { "invocation_logs": false }
+  },
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "none",
+    "run_worker_first": ["/api/*", "/admin/api/*", "/admin/oauth/*"]
+  },
+  // To enable GitHub screenshots, create an R2 bucket and add:
+  //   "r2_buckets": [{ "binding": "SHOTS", "bucket_name": "burnside-shots" }]
+  "kv_namespaces": [
+    // No id: the getting-started guide at docs.burnsidesteps.com walks a self-hoster through
+    // creating one and pasting it in here.
+    { "binding": "CONFIG" }
+  ],
+  // Daily keep-alive for Linear sign-ins (the refresh token lasts 30 days).
+  "triggers": { "crons": ["0 4 * * *"] },
+  // namespace_id is account-wide: two bindings sharing one id share their counters, even
+  // across Workers, so another Worker in the same account needs its own block of ids.
+  // A fork's 1001 is its own account's counter and cannot collide with anyone else's.
+  "ratelimits": [
+    { "name": "SUBMIT_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "LOGIN_LIMITER", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } },
+    { "name": "GATE_LIMITER", "namespace_id": "1003", "simple": { "limit": 30, "period": 60 } },
+    // SUBMIT_LIMITER above is a global per-project ceiling, so without this one abusive
+    // visitor 429s every other visitor on that project. Matches the Node self-host's
+    // MemoryRateLimiter(5, 60) so both runtimes throttle identically.
+    { "name": "SUBMIT_IP_LIMITER", "namespace_id": "1004", "simple": { "limit": 5, "period": 60 } },
+    // Inert on this deployment, and declared anyway. handleSubmit only consults it when
+    // ipScopedLimit is set, which only the multi-tenant host does -- here SUBMIT_LIMITER above is
+    // already the unqualified per-project ceiling. Declared so the endpoint is throttled rather
+    // than unbounded if a deployment ever sets that flag, matching what src/node/env.ts injects.
+    { "name": "SUBMIT_PROJECT_LIMITER", "namespace_id": "1005", "simple": { "limit": 120, "period": 60 } },
+    // The screenshot route is public and its URLs are capabilities: a real viewer
+    // loads a handful per issue, an enumerator does not.
+    { "name": "SHOT_LIMITER", "namespace_id": "1006", "simple": { "limit": 120, "period": 60 } }
+  ]
+}

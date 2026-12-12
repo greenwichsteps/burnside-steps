@@ -1,0 +1,186 @@
+---
+title: "Troubleshooting"
+description: "Find a problem by what you see, and fix it."
+noindex: true
+---
+
+Find what you see, then apply the fix. Widget console messages start with `[BurnsideSteps]`. Relay logs: `pnpm --dir relay exec wrangler tail` on Cloudflare, `docker compose logs -f relay` with Docker.
+
+## The button doesn't appear
+
+<AccordionGroup>
+<Accordion title="SyntaxError about import">
+**What you see:** an error such as `Cannot use import statement outside a module` in `widget.js`.
+
+**Fix:** add `type="module"` to the script tag (no `defer` or `async`). See [Add the widget](/add-widget).
+</Accordion>
+
+<Accordion title="data-project attribute is required">
+**What you see:** `[BurnsideSteps] data-project attribute is required`.
+
+**Fix:** add `data-project` with the project id from the dashboard.
+</Accordion>
+
+<Accordion title="No error, no button">
+**Why:** `data-mode`. `query` needs `?feedback=on` once per tab, `key` a valid access key in the link, `manual` a call to `window.BurnsideSteps.show()`. Unknown values count as `on`. See [Visibility modes](/widget-reference#visibility-modes).
+</Accordion>
+
+<Accordion title="The embed waits for consent">
+**What you see:** no button, and if the page calls `open()`, `show()` or `hide()`: `[BurnsideSteps] open() was called before consent. This embed has data-consent="deferred", so call window.BurnsideSteps.start() from your consent banner first.` An unknown `data-consent` value also defers and logs `[BurnsideSteps] data-consent="..." is not a value I understand`.
+
+**Fix:** call `window.BurnsideSteps.start()` when your banner records consent, or remove the attribute. See [Waiting for consent](/widget-reference#waiting-for-consent).
+</Accordion>
+
+<Accordion title="Script refused by the Content Security Policy">
+**What you see:** `Refused to load the script ... because it violates the following Content Security Policy directive: "script-src ..."`.
+
+**Fix:** add your relay's origin to `script-src`. See [Content Security Policy](/add-widget#content-security-policy).
+</Accordion>
+
+<Accordion title="The html element establishes a containing block">
+**What you see:** `[BurnsideSteps] The <html> element establishes a containing block (transform, filter, perspective, will-change or contain), so no fixed-position element on this page can be pinned to the viewport, this widget included.`
+
+**Fix:** move that declaration from `<html>` onto an element inside it.
+</Accordion>
+
+<Accordion title="Key mode: the button stays hidden for a visitor with a key">
+**Fix:** check the project's key, its parameter name, and its site addresses. See [Project settings](/project-settings).
+</Accordion>
+</AccordionGroup>
+
+## Reports don't arrive, or no issue is created
+
+<AccordionGroup>
+<Accordion title="Could not load the widget config">
+**What you see:** `[BurnsideSteps] could not load the widget config for project "..." (HTTP 403; the project may not exist, or https://your-site.example may not be in its allowed origins)`. Submitting then says "This site couldn't accept your feedback."
+
+**Fix:** add the origin the console names to the project's **Site addresses** (scheme, host and port must match exactly, so `https://example.com` and `https://www.example.com` are two entries), and check `data-project`. See [Project settings](/project-settings).
+</Accordion>
+
+<Accordion title="Connection refused by the Content Security Policy">
+**What you see:** `Refused to connect to 'https://feedback.example.com/...' because it violates the following Content Security Policy directive: "connect-src ..."`.
+
+**Fix:** add your relay's origin to `connect-src`. See [Content Security Policy](/add-widget#content-security-policy).
+</Accordion>
+
+<Accordion title="Reports stop reaching your tracker">
+**What you see:** "This site's feedback isn't reaching its destination." On **Projects**, the project's row says **Feedback isn't reaching your tracker** until a report gets through. The relay logs `submit failed`.
+
+**Fix:** usually a revoked token or missing permission. On **Integrations**, press **Check again** (Linear and GitHub, and GitLab on Hosted) or **Replace API key**. Check scopes on [Linear](/trackers/linear), [GitHub](/trackers/github) or [GitLab](/trackers/gitlab).
+</Accordion>
+
+<Accordion title="Too many reports were submitted">
+**What you see:** "Too many reports were submitted just now. Wait a minute, then submit again." (`429`).
+
+**Fix:** wait a minute. On a relay you run, the limits are 10 reports per project and 5 per visitor IP, per minute. On Node behind a reverse proxy without `TRUSTED_PROXIES`, all visitors share the proxy's address, so the per-IP limits (including 5 dashboard sign-ins) apply to everyone together: set it as in [Self-host on Node](/self-host-node#environment-variables). See [Rate limits](/project-settings#rate-limits).
+</Accordion>
+
+<Accordion title="Couldn't submit">
+**What you see:** "Couldn't submit. Try again." The relay answered with a server error, or the browser was offline. The form keeps what was written.
+
+**Fix:** press **Submit again**. If it keeps happening, check the relay's health at `/api/health` and its logs.
+</Accordion>
+
+<Accordion title="The report is too large">
+**What you see:** "This report is too large for this site to accept." (`413`).
+
+**Fix:** raise your proxy's limit above the relay's 8 MB. nginx defaults to 1 MB: set `client_max_body_size 10m;`.
+</Accordion>
+
+<Accordion title="Couldn't confirm this was submitted">
+**What you see:** "We couldn't confirm this was submitted. It may already have been filed."
+
+**Fix:** check your tracker before submitting again, then [`/api/health`](/maintenance#health-checks).
+</Accordion>
+
+<Accordion title="Demo only. Nothing was filed.">
+**Fix:** remove `data-dry-run` from the script tag, or set it to `"false"`.
+</Accordion>
+</AccordionGroup>
+
+## The screenshot is missing or wrong
+
+<AccordionGroup>
+<Accordion title="The browser refused to decode the rendered page">
+**What you see:** `[BurnsideSteps] capture failed: the browser refused to decode the rendered page. If this site sends a Content-Security-Policy, taking a screenshot needs img-src data:.` The report sends without a screenshot.
+
+**Fix:** add `data:` to `img-src` (or `default-src`). See [Content Security Policy](/add-widget#content-security-policy).
+</Accordion>
+
+<Accordion title="A GitHub issue says Screenshot unavailable">
+**Fix:** on Cloudflare, GitHub screenshots need an R2 bucket. See [Where the screenshot ends up](/trackers/github#where-the-screenshot-ends-up).
+</Accordion>
+
+<Accordion title="Screenshots in older GitHub issues stopped loading">
+**Why:** `SHOT_SIGNING_KEY` changed or was removed (see [Rotating secrets](/maintenance#rotating-secrets)), a retention rule deleted them (`SHOT_RETENTION_DAYS` or an R2 lifecycle rule), or the relay is down.
+</Accordion>
+
+<Accordion title="The screenshot was not attached">
+**What you see:** "Submitted without the screenshot: it was too large to attach." (over 5 MB), "Submitted without the screenshot: this site can't store more screenshots right now." (screenshots are paused on Hosted Free), or "Submitted without the screenshot." (the relay didn't keep the image because it wasn't a JPEG or PNG).
+
+**Fix:** none needed for the report. The relay's logs name the reason.
+</Accordion>
+
+<Accordion title="Hosted Free: reports arrive without screenshots">
+**What you see:** issues are filed without a screenshot, and **Account and billing** says "Screenshots are paused".
+
+**Why:** on Hosted Free, once an account's stored screenshots reach 2 GB, new reports for GitHub projects are filed without one. Linear and GitLab keep their own screenshots, so their reports aren't affected.
+
+**Fix:** delete old ones on the **Screenshots** tab; screenshots resume after the nightly check. Or move to Hosted Pro, which resumes them at once.
+</Accordion>
+
+<Accordion title="Parts of the page are blank">
+**Why:** elements matching `data-mask` or carrying `data-capture="exclude"` are left out. Only the visible part of the page is captured. An invalid selector masks nothing and logs `[BurnsideSteps] data-mask is not a valid CSS selector; masking nothing:`.
+
+**Fix:** see [Keeping things out of the screenshot](/widget-reference#keeping-things-out-of-the-screenshot).
+</Accordion>
+
+<Accordion title="Text wraps differently, or icons are missing">
+**What you see:** the issue says `Text may wrap differently from the live page: fonts from ... could not be embedded.`, or icon-only buttons are empty.
+
+**Fix:** add font hosts to `connect-src` (Google Fonts: `https://fonts.googleapis.com https://fonts.gstatic.com`). Serve icon fonts such as Font Awesome from your own origin. See [Content Security Policy](/add-widget#content-security-policy).
+</Accordion>
+</AccordionGroup>
+
+## The dashboard doesn't let you in
+
+<AccordionGroup>
+<Accordion title="Your session has ended. Sign in again to continue.">
+**Why:** sessions last 7 days, and all end when anyone presses **Sign out** or the password is reset.
+
+**Fix:** sign in again, or [reset the admin password](/maintenance#resetting-the-admin-password).
+</Accordion>
+
+<Accordion title="Signing in returns to the sign-in screen">
+**Why:** the `__Host-bs_admin` cookie is kept only on a secure address: HTTPS, or `http://localhost` in Chrome and Firefox but not Safari.
+
+**Fix:** serve the relay over HTTPS. On Node, set `PUBLIC_BASE_URL` to the `https://` address. See [Self-host on Node](/self-host-node).
+</Accordion>
+
+<Accordion title="This page's address isn't allowed to make changes here.">
+**Fix:** open the dashboard at the relay's own address. On Node, set `PUBLIC_BASE_URL` to exactly the address you use (scheme, host, port) and restart.
+</Accordion>
+
+<Accordion title="That password isn't right.">
+**Fix:** try again. After 5 attempts in a minute: "Too many attempts. Wait a minute and try again." Lost it? [Reset the admin password](/maintenance#resetting-the-admin-password).
+</Accordion>
+
+<Accordion title="Claiming the dashboard fails">
+- **"Setup is locked. Save an ADMIN_SETUP_TOKEN secret on this relay to unlock it."** No token is set (on Node, restart after adding it).
+- **"The ADMIN_SETUP_TOKEN saved on this relay is shorter than 24 characters, so setup stays locked."** Save a value of at least 24 characters (on Node, restart after changing it).
+- **"That setup token doesn't match. Use the value you saved as ADMIN_SETUP_TOKEN."** The value you entered differs.
+- **"This page has already been set up. Sign in with the password you chose."** Already claimed; [reset the password](/maintenance#resetting-the-admin-password) to start over.
+
+See [The setup token](/maintenance#the-setup-token).
+</Accordion>
+</AccordionGroup>
+
+## A self-managed GitLab host is refused
+
+<AccordionGroup>
+<Accordion title="That GitLab host is not allowed.">
+**What you see:** "That GitLab host isn't allowed. Add it to the GITLAB_ALLOWED_HOSTS setting on this relay. gitlab.com needs no configuration." or, on a list, "Project lists load only from gitlab.com or a host in GITLAB_ALLOWED_HOSTS. Type the project's path instead."
+
+**Fix:** set `GITLAB_ALLOWED_HOSTS` to the hostname, without `https://`, comma-separated for several. On Cloudflare, add it to `vars` in `relay/wrangler.jsonc` and run `pnpm run deploy`; on Node, add it to `.env` and restart. `localhost` and private IP addresses (`10.x`, `192.168.x`, `127.x`) are refused even when listed. See [GitLab](/trackers/gitlab).
+</Accordion>
+</AccordionGroup>

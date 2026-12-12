@@ -1,0 +1,24 @@
+services:
+  relay:
+    image: ghcr.io/greenwichsteps/burnside-relay:latest
+    # Plain `docker compose up` pulls this published image. `build:` is here so you can run your own
+    # changes to the source instead, with `docker compose up --build`: while an image can be
+    # pulled, plain `up` never builds. To stay on a version you have reviewed, replace `latest`
+    # with its release tag, such as 1.0.0.
+    build: .
+    ports:
+      # Loopback only: the relay is reached through your proxy, never directly. Publishing it on
+      # every interface would let anyone who reaches the port spoof X-Forwarded-For once the Docker
+      # gateway is in TRUSTED_PROXIES. If your proxy runs on another machine, see the docs first.
+      - "127.0.0.1:8787:8787"
+    env_file: .env
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+# Put a TLS reverse proxy (Caddy, nginx, or Cloudflare Tunnel) in front of this
+# service and set PUBLIC_BASE_URL to the https origin it serves. The admin login
+# cookie is Secure, so the admin panel needs HTTPS on a real domain.
+# Also set TRUSTED_PROXIES in .env to the one address your proxy reaches the
+# relay from (for a proxy on this machine, the Docker network's gateway), or every
+# visitor shares one rate limit. Never a whole range, and never an address the
+# public can connect from. See docs.burnsidesteps.com/self-host-node.

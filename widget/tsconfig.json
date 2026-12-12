@@ -1,0 +1,12 @@
+// `types` is explicit because TypeScript doesn't include every @types package reachable through
+// node_modules. Under pnpm's isolated layout nothing else finds @types/node, so without this line
+// every `import ... from "node:fs"` in the tests fails with TS2591.
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "allowJs": true
+  },
+  "include": ["src", "test", "build.mjs"]
+}

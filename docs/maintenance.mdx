@@ -1,0 +1,229 @@
+---
+title: "Upgrading and maintenance"
+description: "Keep a self-hosted relay up to date, monitor it, rotate its secrets, reset the admin password, and remove it."
+noindex: true
+---
+
+This page applies to a relay you run yourself, on Cloudflare or Node. Hosted Free and Hosted Pro are maintained for you.
+
+## Upgrading
+
+Nothing updates a self-hosted relay or tells you a new version exists. You upgrade when you choose.
+
+<Tabs>
+<Tab title="Cloudflare">
+
+```bash
+git pull
+pnpm install
+pnpm run deploy
+```
+
+From a fork, pull from the original repository instead (for example `git pull upstream main`). If git reports a conflict in `relay/wrangler.jsonc`, keep your KV namespace `id` and any bindings you added. Your projects, connections and password live in KV and are kept.
+
+</Tab>
+<Tab title="Docker">
+
+With the published image:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+With an image you build from a clone:
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+Your data in `./data` is kept.
+
+</Tab>
+<Tab title="Node from a clone">
+
+```bash
+git pull
+pnpm install
+pnpm --dir relay prepack
+```
+
+Then restart the process. Building needs Node 24, or 26 and later. Your data in `DATA_DIR` is kept.
+
+</Tab>
+</Tabs>
+
+Then check [`/api/health`](#health-checks). Sites loading `widget.js` get the new widget once their cache expires; a pinned file keeps its version. See [Versions and pinning](/widget-reference#versions-and-pinning).
+
+## Health checks
+
+`GET /api/health` reports whether the relay can reach its storage, on Cloudflare and Node alike. It needs no credential.
+
+```bash
+curl -i https://feedback.example.com/api/health
+```
+
+```json
+{"ok":true,"checked":["config","blobs"],"failing":[]}
+```
+
+- `checked` lists what was probed: `config`, and `blobs` (screenshot storage) when the relay has any.
+- `failing` lists what didn't answer within three seconds, and the status becomes `503`.
+- The answer is cached for five seconds.
+
+Point uptime monitors here, not at the root page, which is a static file. A `HEAD` request gets the same status without the body, so a monitor's default method works too.
+
+## The setup token
+
+`ADMIN_SETUP_TOKEN` lets you claim the dashboard at `/admin` the first time. It must be at least 24 characters. Generate one with `openssl rand -hex 32`.
+
+<Tabs>
+<Tab title="Cloudflare">
+
+```bash
+pnpm --dir relay exec wrangler secret put ADMIN_SETUP_TOKEN
+```
+
+Set it before your first deploy. If you deploy first, the dashboard asks for it.
+
+</Tab>
+<Tab title="Node or Docker">
+
+Add `ADMIN_SETUP_TOKEN=<value>` to your `.env` and restart the relay.
+
+</Tab>
+</Tabs>
+
+### Delete it after you claim the dashboard
+
+While the token is set, anyone who has it can claim the dashboard if the password is ever cleared. Once you've chosen a password:
+
+- **Cloudflare:** `pnpm --dir relay exec wrangler secret delete ADMIN_SETUP_TOKEN`
+- **Node or Docker:** remove the line from `.env` and restart.
+
+## Resetting the admin password
+
+There's no reset link. Whoever runs the relay clears the stored password and claims the dashboard again with a setup token. Projects and connections are kept, and every session using the old password ends.
+
+<Tabs>
+<Tab title="Cloudflare">
+
+<Steps>
+<Step title="Set a new setup token">
+```bash
+openssl rand -hex 32
+pnpm --dir relay exec wrangler secret put ADMIN_SETUP_TOKEN
+```
+
+Copy the value the first command prints and paste it when the second asks. You enter it again in step 3.
+</Step>
+<Step title="Clear the stored password">
+```bash
+pnpm --dir relay exec wrangler kv key delete "admin:credentials" --binding=CONFIG --remote
+```
+
+Without `--remote`, wrangler deletes from a local copy, not your deployed relay's namespace.
+</Step>
+<Step title="Claim the dashboard">
+Open `https://<relay-host>/admin`, enter the token, and choose a password of at least 8 characters.
+</Step>
+<Step title="Remove the setup token">
+```bash
+pnpm --dir relay exec wrangler secret delete ADMIN_SETUP_TOKEN
+```
+</Step>
+</Steps>
+
+<Warning>
+Between steps 2 and 3, anyone with the token can claim the dashboard. Keep that window short.
+</Warning>
+
+</Tab>
+<Tab title="Node or Docker">
+
+<Warning>
+Stop the relay before editing `config.json`. It reads the file only at startup and rewrites all of it on every save, so an edit made while it runs is lost.
+</Warning>
+
+<Steps>
+<Step title="Add a setup token">
+If you removed `ADMIN_SETUP_TOKEN`, add a new one (24 characters or more) to `.env`.
+</Step>
+<Step title="Stop the relay">
+`docker compose stop`, or stop the `node relay/dist/server.js` process.
+</Step>
+<Step title="Remove the stored password">
+Delete the `admin:credentials` entry from `config.json` (`./data/config.json` with Docker, otherwise in `DATA_DIR`):
+
+```bash
+cp data/config.json data/config.json.bak
+jq 'del(."admin:credentials")' data/config.json.bak > data/config.json
+chmod 600 data/config.json
+```
+</Step>
+<Step title="Start and claim">
+Start the relay, open `/admin`, and enter the token and a new password of at least 8 characters.
+</Step>
+<Step title="Remove the setup token">
+Delete the line from `.env` and restart.
+</Step>
+</Steps>
+
+If the dashboard says "This page has already been set up. Sign in with the password you chose.", the relay was running while you edited the file.
+
+</Tab>
+</Tabs>
+
+## Rotating secrets
+
+Set a new value with `pnpm --dir relay exec wrangler secret put <NAME>` on Cloudflare (no redeploy needed), or in `.env` followed by a restart on Node.
+
+| Secret | What rotating it costs |
+| --- | --- |
+| `ADMIN_SETUP_TOKEN` | Nothing. Better: [delete it](#delete-it-after-you-claim-the-dashboard). |
+| `SHOT_SIGNING_KEY` | **Every screenshot link already in GitHub issues stops loading**, and can't be re-signed. Removing the key does the same. Rotate only if the key leaked. |
+| `SUBMIT_NONCE_KEY` | Almost nothing. The widget fetches a ticket as each report is submitted, so only a report submitted at the moment the new key takes effect can be refused. |
+| Tracker tokens | Nothing. Use **Replace API key** on **Integrations**, then revoke the old token in the tracker. |
+
+The same 32 bytes written as hex or as standard base64 are the same key.
+
+## If you think a secret has leaked
+
+Rotate first, investigate afterwards.
+
+1. **`ADMIN_SETUP_TOKEN`:** delete it if the dashboard is claimed.
+2. **`SHOT_SIGNING_KEY`:** rotate it. A leaked key can sign links to any stored screenshot, which is worse than losing old links.
+3. **Admin password:** [reset it](#resetting-the-admin-password). **Sign out** in the dashboard also ends every session, not just yours.
+4. **Tracker token:** revoke it in Linear, GitHub or GitLab. Removing it from the relay doesn't stop anyone else using it.
+5. **`LINEAR_OAUTH_CLIENT_SECRET`:** replace it in your Linear OAuth application and set the new value on the relay.
+
+## Uninstalling
+
+1. Remove the `<script>` tag from your sites.
+2. Revoke tracker tokens in each tracker. For a Linear sign-in, press **Disconnect** on **Integrations**, which revokes it in Linear.
+3. Remove the relay and its data:
+
+<Tabs>
+<Tab title="Cloudflare">
+
+```bash
+pnpm --dir relay exec wrangler delete
+pnpm --dir relay exec wrangler kv namespace delete --binding=CONFIG
+```
+
+If you created a screenshot bucket, empty it in the Cloudflare dashboard (R2 deletes only empty buckets), then:
+
+```bash
+pnpm --dir relay exec wrangler r2 bucket delete burnside-shots
+```
+
+</Tab>
+<Tab title="Node or Docker">
+
+Run `docker compose down`, or stop the process. Then delete `./data` (or your `DATA_DIR`): it holds project settings, tracker tokens, the password hash and screenshots.
+
+</Tab>
+</Tabs>
+
+Filed issues stay in your tracker. Screenshots in GitHub issues are served by your relay and stop loading once it's gone.

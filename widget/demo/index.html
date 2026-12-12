@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Burnside Steps demo</title>
+<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;line-height:1.6}img{max-width:100%}</style></head>
+<body>
+  <h1>Burnside Steps demo page</h1>
+  <p>Click the <strong>camera</strong> in the rail (right edge), then click where the issue is to drop a pin, add a title, and send. It files an issue in the project's tracker, with a screenshot that leaves the widget itself out.</p>
+  <p>Some filler content and an image to exercise capture:</p>
+  <img src="https://picsum.photos/600/300" alt="sample">
+  <button onclick="console.log('demo button clicked'); throw new Error('demo error for console buffer')">Trigger a console error</button>
+  <script src="/widget.js" type="module" data-project="demo" data-mode="on"></script>
+</body>
+</html>

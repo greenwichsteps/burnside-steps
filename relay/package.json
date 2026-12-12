@@ -1,0 +1,62 @@
+{
+  "name": "@burnsidesteps/relay",
+  "version": "1.0.0",
+  "description": "Node self-host runtime for Burnside Steps: a visual feedback relay you run on your own server.",
+  "license": "AGPL-3.0-or-later",
+  "author": "Greenwich Steps LLC",
+  "homepage": "https://burnsidesteps.com",
+  "bugs": {
+    "url": "https://github.com/greenwichsteps/burnside-steps/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/greenwichsteps/burnside-steps.git",
+    "directory": "relay"
+  },
+  "type": "module",
+  "bin": {
+    "burnside-relay": "dist/server.js"
+  },
+  "files": [
+    "dist",
+    "public",
+    "src"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "burnsidesteps-exports-note": "These subpaths are internal interfaces for code that builds on the relay from source, in this workspace or a git checkout of it. They are NOT a supported npm API: they resolve to TypeScript, which plain Node cannot load, and nothing documents them. The npm surface is the burnside-relay bin. src ships because AGPL users are expected to read and modify it, and because without it these resolve to nothing at all.",
+  "exports": {
+    "./admin-api": "./src/admin-api.ts",
+    "./config-store": "./src/config-store.ts",
+    "./entitlements": "./src/entitlements.ts",
+    "./gate": "./src/gate.ts",
+    "./health": "./src/health.ts",
+    "./ingress": "./src/ingress.ts",
+    "./linear-oauth": "./src/linear-oauth.ts",
+    "./linear-refresh": "./src/linear-refresh-do.ts",
+    "./last-feedback": "./src/last-feedback.ts",
+    "./shot-sign": "./src/shot-sign.ts",
+    "./storage": "./src/storage/index.ts",
+    "./types": "./src/types.ts"
+  },
+  "scripts": {
+    "test": "vitest run && vitest run --config vitest.workers.config.ts",
+    "test:workers": "vitest run --config vitest.workers.config.ts",
+    "typecheck": "tsc --noEmit",
+    "build:node": "node scripts/build-node.mjs",
+    "prepack": "pnpm --dir ../widget build && pnpm --dir ../admin build && node scripts/copy-assets.mjs && node scripts/build-node.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.10.3",
+    "@cloudflare/workers-types": "^5.20261202.1",
+    "@greenwichsteps/design-system": "git+https://github.com/greenwichsteps/design-system.git#9a9c4fe1a63efbdbe4e908acc4a541421205957d",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
+  }
+}

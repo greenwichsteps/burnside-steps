@@ -1,0 +1,139 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "Burnside Steps",
+  "colors": {
+    "primary": "#B81866",
+    "light": "#FF4D9D",
+    "dark": "#B81866"
+  },
+  "appearance": {
+    "default": "system"
+  },
+  "logo": {
+    "light": "/identity/burnside/wordmark-short-light.svg",
+    "dark": "/identity/burnside/wordmark-short-dark.svg",
+    "href": "https://burnsidesteps.com"
+  },
+  "favicon": "/identity/burnside/icon.svg",
+  "background": {
+    "color": {
+      "light": "#F4F2EC",
+      "dark": "#121317"
+    }
+  },
+  "seo": {
+    "metatags": {
+      "robots": "noindex"
+    }
+  },
+  "integrations": {
+    "telemetry": {
+      "enabled": false
+    }
+  },
+  "fonts": {
+    "family": "GT America",
+    "source": "/fonts/GT-America-Standard-Regular.woff2",
+    "format": "woff2"
+  },
+  "navigation": {
+    "groups": [
+      {
+        "group": "Get started",
+        "pages": [
+          "index",
+          "quickstart-hosted",
+          "plans"
+        ]
+      },
+      {
+        "group": "Install",
+        "pages": [
+          "self-host-cloudflare",
+          "self-host-node",
+          "add-widget"
+        ]
+      },
+      {
+        "group": "Trackers",
+        "pages": [
+          "trackers/linear",
+          "trackers/github",
+          "trackers/gitlab"
+        ]
+      },
+      {
+        "group": "Reference",
+        "pages": [
+          "widget-reference",
+          "project-settings",
+          "data"
+        ]
+      },
+      {
+        "group": "Running a relay",
+        "pages": [
+          "maintenance",
+          "troubleshooting"
+        ]
+      }
+    ]
+  },
+  "redirects": [
+    {
+      "source": "/pro-licence",
+      "destination": "/project-settings"
+    },
+    {
+      "source": "/hosted",
+      "destination": "/quickstart-hosted"
+    },
+    {
+      "source": "/self-hosting-node",
+      "destination": "/self-host-node"
+    },
+    {
+      "source": "/configuration",
+      "destination": "/project-settings"
+    },
+    {
+      "source": "/admin-password",
+      "destination": "/maintenance#resetting-the-admin-password"
+    }
+  ],
+  "navbar": {
+    "links": [
+      {
+        "label": "Website",
+        "href": "https://burnsidesteps.com"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/greenwichsteps/burnside-steps"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Sign in",
+      "href": "https://app.burnsidesteps.com"
+    }
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "claude",
+      "chatgpt",
+      "cursor"
+    ]
+  },
+  "markdown": {
+    "instructions": [
+      "These are the docs for Burnside Steps: a website feedback widget whose reports become native issues in Linear, GitHub or GitLab, for coding agents to pick up.",
+      "To set it up for someone, first ask which path they want: Hosted (no server to run; see /quickstart-hosted), self-hosting on Cloudflare Workers (see /self-host-cloudflare) or self-hosting on Node (see /self-host-node). Follow that page's steps in order.",
+      "The widget embed must keep type=\"module\" and must not use defer.",
+      "A person has to do these steps: create the tracker token, approve any sign-in, and claim the dashboard with the setup token. Do not invent or reuse credentials."
+    ]
+  }
+}

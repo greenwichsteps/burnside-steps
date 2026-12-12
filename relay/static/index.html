@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Burnside Steps relay</title>
+<!-- /favicon.svg is ours by default and the operator's if they swap it: relay/branding/favicon.svg
+     at build time, or DATA_DIR/favicon.svg on a Node relay at runtime. -->
+<link rel="icon" href="/favicon.svg">
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; max-width: 34rem;
+         margin: 0 auto; padding: 15vh 1.5rem 0; line-height: 1.6; color: #121317; }
+  h1 { font-size: 1.35rem; margin: 0 0 .5rem; letter-spacing: -0.01em; }
+  p { margin: 0; color: #55565d; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #121317; color: #f4f2ec; }
+    p { color: #a3a4ab; }
+  }
+</style>
+</head>
+<body>
+  <h1>Burnside Steps relay</h1>
+  <p>Set up your projects in the admin panel.</p>
+  <!--
+    No status claim on this page: it is a static file, served by Workers Assets without the Worker
+    executing, so it renders identically during a total outage of the Worker, KV and R2. Uptime
+    checks belong on /api/health, which cannot answer unless the Worker ran and reached its storage.
+  -->
+  <p>To check whether this relay can reach its storage, request <code>/api/health</code>.</p>
+</body>
+</html>

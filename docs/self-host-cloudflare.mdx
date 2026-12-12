@@ -1,0 +1,174 @@
+---
+title: "Self-host on Cloudflare"
+description: "Deploy the Burnside Steps relay to your own Cloudflare account as a Worker and get reports landing in your tracker."
+noindex: true
+---
+
+The relay runs as a Worker in your own Cloudflare account. It updates only when you pull a new version: see [Upgrading and maintenance](/maintenance).
+
+<Info>
+  **Prerequisites:** `git`, Node 24 (or 26 and later), pnpm 9 or later, and a Cloudflare account (the free plan is enough). `wrangler` comes with the repository and runs through pnpm.
+</Info>
+
+## Have your agent do it
+
+Paste this into Claude Code, Cursor or any agent with terminal access:
+
+> Set up Burnside Steps on my site. The repo is github.com/greenwichsteps/burnside-steps. Deploy the
+> relay to my Cloudflare account, connect it to my Linear workspace, and add the widget to my site.
+> Create the KV namespace and paste its id into relay/wrangler.jsonc before the first deploy, and
+> set ADMIN_SETUP_TOKEN as a Worker secret before it too. If it files to GitHub, also create an R2
+> bucket and bind it as SHOTS, so issues include the screenshot.
+
+Swap "my Linear workspace" for "my GitHub repository" or "my GitLab project".
+
+<Note>
+  **Steps that need a person:**
+
+  | Step | What you do |
+  | --- | --- |
+  | Tracker token | Create it in Linear, GitHub or GitLab and paste it into the dashboard |
+  | Log in to Cloudflare | Approve the `wrangler login` prompt in a browser |
+  | Claim the dashboard | Enter the setup token and choose a password |
+</Note>
+
+## Deploy the relay
+
+<Steps>
+  <Step title="Clone and install">
+    ```bash
+    git clone https://github.com/greenwichsteps/burnside-steps.git
+    cd burnside-steps
+    pnpm install
+    ```
+  </Step>
+  <Step title="Create a tracker token">
+    Follow [Linear](/trackers/linear), [GitHub](/trackers/github) or [GitLab](/trackers/gitlab). You paste it into the dashboard later; it never goes in the repository.
+  </Step>
+  <Step title="Log in to Cloudflare">
+    ```bash
+    pnpm --dir relay exec wrangler login
+    ```
+  </Step>
+  <Step title="Create the KV namespace">
+    ```bash
+    pnpm --dir relay exec wrangler kv namespace create CONFIG
+    ```
+
+    Paste the new id into the `CONFIG` binding in `relay/wrangler.jsonc`:
+
+    ```jsonc
+    "kv_namespaces": [
+      { "binding": "CONFIG", "id": "paste-your-id-here" }
+    ]
+    ```
+  </Step>
+  <Step title="Set the setup token">
+    Generate at least 24 characters (for example `openssl rand -hex 32`, or without `openssl`,
+    `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`), keep the value,
+    and set it:
+
+    ```bash
+    pnpm --dir relay exec wrangler secret put ADMIN_SETUP_TOKEN
+    ```
+
+    If you deploy first instead, the dashboard shows this command and waits for the secret.
+  </Step>
+  <Step title="Deploy">
+    ```bash
+    pnpm run deploy
+    ```
+
+    This builds the widget and dashboard and runs `wrangler deploy`. The URL it prints, such as `https://burnside-steps.<your-subdomain>.workers.dev`, is your relay.
+  </Step>
+  <Step title="Claim the dashboard">
+    1. Open `https://<relay-host>/admin`, enter the setup token, choose a password of at least 8 characters, and choose **Save and continue**.
+    2. Delete the setup token: see [Upgrading and maintenance](/maintenance#the-setup-token).
+    3. In the **Get set up** card on **Projects**, connect your tracker with the tracker token you created earlier.
+    4. Choose **Create a project**, add your site under **Site addresses** (the exact origin, such as `https://staging.acme.com`), and choose where issues go. Adding a site later needs no redeploy.
+  </Step>
+  <Step title="Add the widget">
+    Copy the tag from the project's **Install** section and paste it before `</body>`:
+
+    ```html
+    <script src="https://<relay-host>/widget.js" type="module" data-project="<project-id>"></script>
+    ```
+
+    See [Add the widget to your site](/add-widget).
+  </Step>
+  <Step title="Check it works">
+    Send a report from your site and check the issue arrives with its screenshot. A GitHub issue reads `_Screenshot unavailable._` until you add R2 storage (below).
+  </Step>
+</Steps>
+
+## Worker settings
+
+Set secrets with `pnpm --dir relay exec wrangler secret put <NAME>`. Set variables in a `vars` block in `relay/wrangler.jsonc`, such as `"vars": { "GITLAB_ALLOWED_HOSTS": "gitlab.example.com" }`, and redeploy.
+
+| Name | Kind | Purpose |
+| --- | --- | --- |
+| `CONFIG` | KV binding, required | Projects, tracker tokens and the dashboard password hash. |
+| `ADMIN_SETUP_TOKEN` | secret | Claims the dashboard. At least 24 characters. |
+| `SHOTS` | R2 binding | Screenshot storage for GitHub projects. |
+| `SHOT_SIGNING_KEY` | secret | Signs screenshot URLs. Hex or standard base64. |
+| `SUBMIT_NONCE_KEY` | secret | Requires each report to carry a short-lived ticket, which the widget asks the relay for when the reporter presses Submit. Same format. |
+| `GITLAB_ALLOWED_HOSTS` | variable | Comma-separated self-managed GitLab hosts. See [GitLab](/trackers/gitlab). |
+| `LINEAR_TOKEN` | secret | A Linear key used when none is saved in the dashboard. |
+| `LINEAR_OAUTH_CLIENT_ID` | variable | With the next two, turns on [Connect Linear](/trackers/linear). |
+| `LINEAR_OAUTH_CLIENT_SECRET` | secret | Your Linear OAuth app's client secret. |
+| `LINEAR_OAUTH_REDIRECT_URI` | variable | `https://<relay-host>/admin/oauth/linear/callback`, as registered with Linear. |
+| `LINEAR_REFRESH` | Durable Object binding | Renews Linear sign-ins one at a time. See [Linear](/trackers/linear). |
+| `PROJECT_MAP` | variable | Projects as a JSON object, used while the dashboard has none saved. |
+| `SUBMIT_LIMITER`, `SUBMIT_IP_LIMITER`, `GATE_LIMITER`, `LOGIN_LIMITER`, `SHOT_LIMITER` | rate limit bindings | Declared in `relay/wrangler.jsonc`. Removing one turns its [rate limit](/project-settings#rate-limits) off. |
+
+Rotating any of these is covered in [Upgrading and maintenance](/maintenance).
+
+## Optional
+
+<AccordionGroup>
+  <Accordion title="Run it locally first">
+    Copy `relay/.dev.vars.example` to `relay/.dev.vars` and fill it in (local runs don't read Worker secrets), then run `pnpm dev`. The demo page and dashboard are at `http://localhost:8787`.
+  </Accordion>
+  <Accordion title="Store screenshots for GitHub">
+    Only GitHub needs this; [GitHub](/trackers/github) explains why.
+
+    ```bash
+    pnpm --dir relay exec wrangler r2 bucket create burnside-shots
+    ```
+
+    Add the binding, named `SHOTS`, to `relay/wrangler.jsonc` and run `pnpm run deploy`:
+
+    ```jsonc
+    "r2_buckets": [{ "binding": "SHOTS", "bucket_name": "burnside-shots" }]
+    ```
+
+    To serve only URLs the relay made, set `SHOT_SIGNING_KEY` before you file anything you want to keep:
+
+    ```bash
+    pnpm --dir relay exec wrangler secret put SHOT_SIGNING_KEY
+    ```
+
+    <Warning>
+      Changing or removing `SHOT_SIGNING_KEY` later breaks the image in every issue already filed.
+    </Warning>
+
+    Screenshots stay until you remove them. To have R2 expire them (90 days is an example):
+
+    ```bash
+    pnpm --dir relay exec wrangler r2 bucket lifecycle add burnside-shots expire-shots --expire-days 90
+    pnpm --dir relay exec wrangler r2 bucket lifecycle list burnside-shots
+    pnpm --dir relay exec wrangler r2 bucket lifecycle remove burnside-shots --name expire-shots
+    ```
+  </Accordion>
+  <Accordion title="Use a custom domain">
+    In the Cloudflare dashboard, open Workers, your Worker, then Domains. It's free, and helps where a network blocks `*.workers.dev`.
+  </Accordion>
+  <Accordion title="Hide the badge">
+    Open the project, untick **Show "Powered by Burnside Steps" in the widget** in the Badge section, and save. It clears from your site within a few minutes. See [The badge](/project-settings#the-badge).
+  </Accordion>
+  <Accordion title="Use your own icon">
+    Commit an SVG at `relay/branding/favicon.svg` and redeploy. Delete it and redeploy to go back.
+  </Accordion>
+</AccordionGroup>
+
+If Burnside Steps is useful to you, you can chip in to the [Coffee Fund](https://buy.stripe.com/4gMcN45651zXdLV3Me4Rq0f). It's optional and changes nothing about what you get.

@@ -1,0 +1,109 @@
+---
+title: "Project settings"
+description: "Every setting on a project's page in the dashboard, the rules each one follows, and the relay's rate limits."
+noindex: true
+---
+
+Limits that depend on your plan are on [Plans](/plans).
+
+## Settings
+
+| Section | Setting | Rules |
+| --- | --- | --- |
+| Project | Name | Shown only to you. Up to 100 characters. |
+| Project | Id | Your `data-project`. 1 to 40 characters, `a-z 0-9 -`. Can't change later. |
+| Site addresses | One per row | The only origins that may send reports. `scheme://host[:port]`, no path, up to 253 characters, up to 50. `www.` and bare domains are separate. |
+| Where feedback goes | Tracker and connection | See [Linear](/trackers/linear), [GitHub](/trackers/github), [GitLab](/trackers/gitlab). Labels and assignees: up to 50 each, up to 100 characters each. |
+| Who sees the widget | Mode | `on`, `query`, `manual` or `key`. See [Visibility modes](/widget-reference#visibility-modes). |
+| Who sees the widget | Access key | Required in `key` mode. 16 to 256 characters; **Generate** makes one. |
+| Who sees the widget | Name in the link | Default `burnside`, as in `?burnside=yourkey`. 1 to 40 characters, `a-z A-Z 0-9 _ -`. |
+| Tags | Name and color | See [Tags](#tags). A color is a six-digit hex such as `#d33d33`; anything else is dropped. |
+| Widget color | Color | Six-digit hex, such as `#0a2540`. Hosted Pro only on the hosted service. |
+| Badge | Show the badge | See [The badge](#the-badge). |
+| Who sees the widget | This site uses a consent banner | Adds `data-consent="deferred"` to the snippet. See [Waiting for consent](/widget-reference#waiting-for-consent). |
+
+The relay refuses to save a project that breaks a rule, and the dashboard shows which one.
+
+<Warning>
+  Mode and the consent box are written into the snippet. After changing either, copy the snippet
+  again and replace the one on your site.
+</Warning>
+
+The access key is removed from the page address in every issue, and replaced with `[redacted]`
+anywhere else.
+
+## Tags
+
+Reporters can pick any number of tags. Each one picked appears in the issue's Tags row and becomes
+a label, created in the tag's color if the tracker doesn't have it yet. A new project starts with Bug, Idea and Other. A project keeps at most 50 tags, with names
+up to 50 characters; extras are dropped on save. With no tags, the widget shows no tag picker.
+
+## The badge
+
+The widget shows "Powered by Burnside Steps" at the foot of its form. On a relay you run, or on
+Hosted Pro, open the project, untick **Show "Powered by Burnside Steps" in the widget** in the
+**Badge** section, and save. The change reaches visitors within a few minutes, because the relay and
+each browser cache the settings briefly. On Hosted Free the box can't be unticked.
+
+## Rate limits
+
+On a relay you run, on Cloudflare or Node:
+
+| Limit | Rate |
+| --- | --- |
+| Reports per project | 10 per minute |
+| Reports per visitor IP address | 5 per minute |
+| Access key checks | 30 per minute |
+| Dashboard sign-in attempts | 5 per minute |
+| Screenshot views per IP address | 120 per minute |
+
+A reporter who hits a limit is told to wait a minute and submit again.
+
+## Stored fields
+
+<AccordionGroup>
+  <Accordion title="Every field the relay stores for a project">
+    Useful with `PROJECT_MAP`, or when reading stored configuration.
+
+    | Field | Type | Meaning |
+    | --- | --- | --- |
+    | `name` | `string` | Name |
+    | `origins` | `string[]` | Site addresses. Required. |
+    | `destination` | object | Where feedback goes. |
+    | `mode` | `string` | Who sees the widget. A stored `accessKey` makes the dashboard use `key`. |
+    | `accessKey` | `string` | Access key |
+    | `keyParam` | `string` | Name in the link |
+    | `tags` | `TagDef[]` | `{ id, name, color? }`; `id` is made from the name. |
+    | `theme` | `{ accent }` | Widget color |
+    | `hideBadge` | `boolean` | Badge hidden. Stored only when true. |
+    | `requireConsent` | `boolean` | Consent box. Read only to build the snippet. |
+    | `redactParams` | `string[]` | Extra parameter names to scrub (see [What the relay removes](/data#what-the-relay-removes)). |
+    | `teamId`, `linearProjectId`, `labelIds` | | Flat Linear fields, used when there is no `destination`. |
+
+    `destination` is one of:
+
+    ```jsonc
+    { "kind": "linear", "teamId": "...", "projectId": "...", "labelIds": ["..."], "connection": "..." }
+    { "kind": "github", "owner": "...", "repo": "...", "labels": ["..."], "assignees": ["..."], "connection": "..." }
+    { "kind": "gitlab", "host": "...", "projectId": "...", "labels": ["..."], "assignees": ["..."], "connection": "..." }
+    ```
+
+    Required: `teamId` (Linear), `owner` and `repo` (GitHub), `projectId` (GitLab). Without
+    `connection`, the tracker's `default` connection is used.
+  </Accordion>
+  <Accordion title="redactParams, flat Linear fields and PROJECT_MAP">
+    The dashboard has no field for `redactParams`. It can be set in `PROJECT_MAP` (below), before
+    the first project is saved. Saving the project in the dashboard keeps it, and keeps the flat
+    `labelIds` too.
+
+    A project with no `destination` files to Linear using its flat `teamId`, `linearProjectId` and
+    `labelIds`. If both exist, `destination` wins, but a Linear destination without `labelIds` uses
+    the flat ones.
+
+    `PROJECT_MAP` is a JSON object of projects keyed by id. The relay uses it only while the
+    dashboard has no saved projects, and the first-run screen offers to import it.
+
+    A GitHub or GitLab destination saved with its own `token` keeps filing with it; the next save
+    turns the token into a connection.
+  </Accordion>
+</AccordionGroup>

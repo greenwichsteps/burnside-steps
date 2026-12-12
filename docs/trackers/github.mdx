@@ -1,0 +1,115 @@
+---
+title: "GitHub"
+description: "Connect GitHub so each report becomes an issue in the repository you choose."
+noindex: true
+---
+
+## Create a token
+
+<Steps>
+  <Step title="Open the token page">
+    Open [github.com/settings/personal-access-tokens/new](https://github.com/settings/personal-access-tokens/new).
+  </Step>
+  <Step title="Limit it">
+    Name it Burnside Steps, choose only the repositories that will receive feedback, and set
+    **Issues** to **Read and write**.
+  </Step>
+  <Step title="Copy it">
+    Generate the token and copy it.
+  </Step>
+</Steps>
+
+A fine-grained token covers one account or organization, so create one per owner. A classic token
+with the `repo` scope also works but reaches every repository you can. Issues are filed as the
+token's owner.
+
+## Add it to the relay
+
+In the dashboard, open **Integrations**, choose GitHub, paste the token into **API key** and save. The relay names the connection after the token's login. **Replace API key** swaps in a
+new token without breaking the projects that use it.
+
+You can add several connections for a tracker; each project chooses one, and a project that chooses none
+uses the first one added.
+
+## Choose where issues go
+
+Open the project, go to **Where feedback goes**, and choose GitHub.
+
+<ParamField path="Connection" type="select">
+  The token this project files through.
+</ParamField>
+<ParamField path="Repository (owner/repo)" type="string" required>
+  For example `acme/website`. The field suggests repositories the token can reach; typing the full
+  path always works.
+</ParamField>
+<ParamField path="Labels" type="string">
+  Optional. Comma-separated labels added to every issue.
+</ParamField>
+<ParamField path="Assignees" type="string">
+  Optional. Comma-separated GitHub usernames with access to the repository.
+</ParamField>
+
+## Labels from your tags
+
+Each [tag](/project-settings#tags) a reporter picks is added as a label of the same name, after the
+project's own labels, without duplicates. GitHub applies labels only when the token's owner has push
+access.
+
+A label that doesn't exist yet is created in the tag's color. One that already exists keeps the
+color it has, including one an earlier report created in GitHub's gray: recolor or delete it in
+GitHub, and the next report recreates a deleted one in the tag's color.
+
+## Where the screenshot ends up
+
+GitHub can't take image attachments, so the relay stores the screenshot and links to it from the
+issue. If the relay deletes it, the issue keeps its text and the image stops loading.
+
+<Tabs>
+  <Tab title="Hosted">
+    Stored in the European Union, for as long as your plan keeps it. See [Plans](/plans).
+  </Tab>
+  <Tab title="Cloudflare">
+    The relay needs an R2 bucket bound as `SHOTS`. Without it, issues say `Screenshot unavailable.`
+
+    ```bash
+    pnpm --dir relay exec wrangler r2 bucket create burnside-shots
+    ```
+
+    Add this to `relay/wrangler.jsonc`, then run `pnpm run deploy`:
+
+    ```jsonc
+    "r2_buckets": [{ "binding": "SHOTS", "bucket_name": "burnside-shots" }]
+    ```
+
+    Screenshots stay until you remove them. To expire them (90 days is an example):
+
+    ```bash
+    pnpm --dir relay exec wrangler r2 bucket lifecycle add burnside-shots expire-shots --expire-days 90
+    ```
+
+    `lifecycle list` and `lifecycle remove ... --name expire-shots` inspect and remove the rule.
+  </Tab>
+  <Tab title="Node">
+    Stored under `DATA_DIR/shots/` until you remove them, or until `SHOT_RETENTION_DAYS` expires them.
+    See [Self-host on Node](/self-host-node).
+  </Tab>
+</Tabs>
+
+The dashboard's **Screenshots** tab finds and deletes stored screenshots by project or by report.
+
+### Sign the screenshot links
+
+Anyone holding a screenshot link can open the image. On a relay you run, set `SHOT_SIGNING_KEY`
+(generate it with `openssl rand -hex 32`) and the relay refuses any link it didn't produce. On
+Cloudflare use `pnpm --dir relay exec wrangler secret put SHOT_SIGNING_KEY`; on Node add it to
+`.env` and restart.
+
+<Warning>
+  Set it before you file anything you care about. Changing or removing it later breaks the image in
+  every issue already filed.
+</Warning>
+
+## GitHub Enterprise
+
+The relay calls `api.github.com` only, so GitHub Enterprise Server isn't supported. Organization
+repositories on github.com work with a token the organization allows.

@@ -1,0 +1,85 @@
+---
+title: "Quickstart: Hosted"
+description: "Sign in, connect a tracker, add the widget to your site and send a first report, with nothing to deploy."
+noindex: true
+---
+
+<Steps>
+  <Step title="Sign in">
+    Go to [app.burnsidesteps.com](https://app.burnsidesteps.com) and choose **Continue with GitHub**
+    or **Continue with Google**. No card is needed.
+
+    Both providers reach the same account. Accounts are matched by verified email address, so if
+    GitHub and Google report the same verified address, you land in the same account with the same
+    projects and the same plan.
+  </Step>
+  <Step title="Connect a tracker">
+    The **Projects** page opens with a **Get set up** card. Under **Connect a tracker**, choose
+    Linear, GitHub or GitLab and connect it. For the exact token permissions, see
+    [Linear](/trackers/linear), [GitHub](/trackers/github) or [GitLab](/trackers/gitlab).
+
+    You can connect more trackers later on the **Integrations** page.
+  </Step>
+  <Step title="Create a project">
+    Choose **Create a project**. A project is one site that sends feedback. Give it a name, add the
+    site's address under **Site addresses** (for example `https://staging.acme.com`), and choose
+    where its issues go under **Where feedback goes**. Press **Create project**.
+
+    Reports are accepted only from the site addresses you list here.
+  </Step>
+  <Step title="Paste the snippet">
+    Copy the snippet from the project's **Install** section. It looks like this:
+
+    ```html
+    <script src="https://app.burnsidesteps.com/widget.js" type="module" data-project="<project-id>" data-relay="https://app.burnsidesteps.com/t/<tenant-id>"></script>
+    ```
+
+    Copy it rather than typing it. The `data-relay` value includes an id for your account. Paste it
+    into every page of your site, just before `</body>`. If your pages share a layout or template,
+    add it there once.
+
+    [Add the widget to your site](/add-widget) covers where to paste it, choosing who sees the
+    button, and the Content Security Policy your site may need.
+  </Step>
+  <Step title="Check it works">
+    Open your site, press the camera button at the edge of the page, place the pin on the screenshot, add a
+    title and press **Submit**. The button reads **Submitted**, and the issue appears in your tracker
+    with the screenshot attached.
+
+    The **Get set up** card ticks its last step the next time you open **Projects**. If nothing
+    arrives, see [Troubleshooting](/troubleshooting).
+  </Step>
+</Steps>
+
+<Note>
+  Everything about the widget applies on Hosted too: your site's
+  [Content Security Policy](/add-widget#content-security-policy),
+  [waiting for consent](/widget-reference#waiting-for-consent), and
+  [keeping things out of the screenshot](/widget-reference#keeping-things-out-of-the-screenshot).
+</Note>
+
+## Free plan limits
+
+Hosted Free has no card and no time limit. It has a project limit, keeps screenshots for a set
+time, and always shows the "Powered by Burnside Steps" badge. [Plans](/plans) has the numbers.
+
+## Upgrading
+
+Upgrade from the dashboard with **Go Pro**. Hosted Pro is $99 a year or $12 a month, renews
+automatically until you cancel, and going Pro means agreeing to the
+[Terms](https://burnsidesteps.com/terms); see [Plans](/plans) for what it adds. After paying, the
+dashboard shows **Confirming your payment** for a few seconds while Stripe tells us.
+
+Once you're on Hosted Pro, the same control reads **Manage subscription**. It opens Stripe's
+billing portal, where you can change your card, read invoices or cancel. Canceling stops the next
+renewal. When Pro ends, the account returns to Hosted Free: projects stay, and older screenshots are
+deleted (see [Screenshot retention](/plans#screenshot-retention)).
+
+## Deleting your account
+
+Delete your account from the dashboard: type `DELETE` to confirm. This permanently deletes your
+account, every project and all stored screenshots, and cancels an active subscription. It can't be
+undone. Issues already filed stay in your tracker.
+
+What we hold is set out on the
+[privacy page](https://burnsidesteps.com/privacy).

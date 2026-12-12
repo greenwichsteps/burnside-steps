@@ -1,0 +1,58 @@
+# Required before your first deploy. Gates the one-time endpoint that creates the admin password,
+# which is unauthenticated by nature: anyone who found the URL first could otherwise claim your
+# panel. Generate one with `openssl rand -hex 32`.
+#
+# Deliberately left EMPTY rather than given a placeholder. An empty value fails CLOSED (the setup
+# route in src/admin-api.ts answers "setup is disabled"), whereas a placeholder in a public example
+# file is a guessable value that could gate admin claim if anything ever accepted it as a default.
+#
+# For a deployed relay set it as a Worker secret, not here:
+#   pnpm --dir relay exec wrangler secret put ADMIN_SETUP_TOKEN
+ADMIN_SETUP_TOKEN=
+
+# Optional. Trackers are normally connected in the admin panel; a key set here appears there as
+# the default Linear connection. Left empty: a placeholder here would show as a Linear connection
+# and count the setup wizard's first step as done.
+LINEAR_TOKEN=
+
+# Optional, and worth a decision rather than a skip. When set, screenshot URLs are signed and
+# verified at serve time. UNSET MEANS NO CHECK AT ALL: handleShot in src/ingress.ts skips the entire
+# verification block, so any shot path that leaks is fetchable by anyone who has it. Generate one
+# with `openssl rand -hex 32`. Hex (an even number of digits, at least 32) or standard base64 are
+# both accepted. Nothing checks it at startup: a value that is neither fails each time a screenshot
+# is signed, and GitHub issues say the upload failed.
+SHOT_SIGNING_KEY=
+
+# Optional. Signs the short-lived ticket /api/ticket hands out and /api/submit requires, so a
+# submission has to have come from a page that asked for one first.
+#
+# UNSET MEANS NO TICKET AT ALL: /api/ticket issues none and submit requires none. Setting it is a
+# deliberate tightening, and it fails CLOSED -- a submission without a valid ticket is refused
+# rather than waved through, because a rejected legitimate report costs one retry and an accepted
+# flood costs your tracker and your bill.
+#
+# Same encoding rules as SHOT_SIGNING_KEY: `openssl rand -hex 32`, hex or standard base64.
+# Rotating it invalidates outstanding tickets. The widget fetches a ticket as each report is
+# submitted, so only a report submitted at the moment the new key takes effect can be refused.
+SUBMIT_NONCE_KEY=
+
+# NOTE: DEMO_TEAM_ID is NOT read from this file. `pnpm dev` seeds a "demo" project into local
+# KV with a placeholder team id, and the seeding script is a plain node process that runs before
+# wrangler starts. Pass it in the environment instead:
+#   DEMO_TEAM_ID=<linear-team-id> pnpm dev
+# `pnpm dev:review` reads REVIEW_TEAM_ID the same way, for the project it seeds on first run.
+
+# Comma-separated GitLab hosts this relay may talk to, on top of gitlab.com, which needs
+# no configuration. The host is fetched with a PRIVATE-TOKEN attached, so this is the list of
+# places that token is allowed to go -- a self-managed GitLab has to be named here before a
+# project can be pointed at it.
+GITLAB_ALLOWED_HOSTS=
+
+# Optional. A Linear app, so the panel can offer Connect Linear (signing in to Linear) beside
+# pasting a key. All three are needed; with any of them blank, the panel offers pasting a key only.
+# The redirect URI is the callback URL you registered with the Linear app:
+#   https://<your relay host>/admin/oauth/linear/callback
+# Set the client secret as a Worker secret for a deployed relay, not here.
+LINEAR_OAUTH_CLIENT_ID=
+LINEAR_OAUTH_CLIENT_SECRET=
+LINEAR_OAUTH_REDIRECT_URI=

@@ -1,0 +1,75 @@
+name: Publish image
+on:
+  push:
+    tags: ["v*"]
+  # A tag-triggered workflow cannot be dry-run, so without this the first execution of any change
+  # to it would be the release, discovered after the tag already exists. Dispatching it on a
+  # branch runs every step except the push, which is the only way to prove this path before it
+  # matters.
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    # The build pulls node:22-slim twice and the dockerfile:1 frontend from Docker Hub, where
+    # anonymous limits are per IP and GitHub's runners share addresses. A rate limit here fails the
+    # RELEASE, which is worse than failing a PR check, and the ghcr.io login below does nothing for
+    # it: that one authenticates the push destination, not the pull source. Optional by
+    # construction, exactly as in ci.yml.
+    env:
+      # The username only, deliberately. A job-level env is handed to every step in the
+      # job, third-party actions included, and this one runs seven of them. The username is the
+      # flag the `if:` below reads to decide whether credentials exist at all; the token is the
+      # credential, and it is passed to the one step that needs it.
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Version must match the tag
+        # Only a tag push has a version to agree with; on a dispatch GITHUB_REF_NAME is the branch.
+        if: github.event_name == 'push'
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          PKG=$(node -p "require('./relay/package.json').version")
+          if [ "$TAG" != "$PKG" ]; then
+            echo "tag $GITHUB_REF_NAME does not match relay/package.json version $PKG"
+            exit 1
+          fi
+          echo "tag and package agree at $PKG"
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Authenticate to Docker Hub when credentials are configured
+        if: env.DOCKERHUB_USERNAME != ''
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/burnside-relay
+          tags: |
+            type=semver,pattern={{version}}
+            # A pre-release tag (v1.1.0-rc.1) publishes its own version but leaves `latest` where it
+            # is: self-hosters pulling `latest` get releases only.
+            type=raw,value=latest,enable=${{ !contains(github.ref_name, '-') }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          # false on a workflow_dispatch: the dry run builds both platforms and stops there.
+          push: ${{ github.event_name == 'push' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # A self-hoster pulling ghcr.io/.../burnside-relay:latest has no way to check
+          # that it came from this repository at this commit, or to see what is inside it. These
+          # attach both: a signed provenance attestation naming the workflow and commit that built
+          # it, and an SBOM of the image contents. Costs a few seconds and nothing at runtime.
+          provenance: true
+          sbom: true

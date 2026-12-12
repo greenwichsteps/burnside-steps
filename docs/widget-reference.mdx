@@ -1,0 +1,238 @@
+---
+title: "Widget reference"
+description: "Every attribute the embed script reads, the JavaScript API, consent, what a report contains, and how the screenshot is taken."
+noindex: true
+---
+
+To install the widget, see [Add the widget to your site](/add-widget).
+
+```html
+<script src="https://<relay-host>/widget.js" type="module" data-project="<project-id>"></script>
+```
+
+`type="module"` is required: without it the widget doesn't run. `defer` isn't needed.
+
+## Attributes
+
+<ParamField path="data-project" type="string" required>
+  The project id. Without it the widget logs an error and doesn't start.
+</ParamField>
+<ParamField path="data-relay" type="string" default="the script's own origin">
+  Where reports go. On the hosted service the snippet sets an address scoped to your account, so copy
+  it from the dashboard.
+</ParamField>
+<ParamField path="data-mode" type="string" default="on">
+  `on`, `query`, `manual` or `key`. See [Visibility modes](#visibility-modes). Any other value
+  silently becomes `on`.
+</ParamField>
+<ParamField path="data-consent" type="string">
+  `deferred` waits for `start()`. See [Waiting for consent](#waiting-for-consent). Any other
+  non-empty value also defers and logs an error; an empty value counts as not set.
+</ParamField>
+<ParamField path="data-mask" type="string">
+  A CSS selector list of elements to leave out of the screenshot. See
+  [Keeping things out of the screenshot](#keeping-things-out-of-the-screenshot).
+</ParamField>
+<ParamField path="data-console" type="string" default="on">
+  Only the exact value `off` turns console capture off.
+</ParamField>
+<ParamField path="data-dry-run" type="boolean" default="off">
+  Capture and annotate, but don't send. The bare attribute turns it on; `data-dry-run="false"`
+  turns it off.
+</ParamField>
+
+In a dry run, Submit fires a `burnside:dry-run-report` event on `window` whose `detail` holds `meta`
+(the report) and `screenshot` (a JPEG `Blob` or `null`). Real reports are never handed to the page. If
+your page shows the report, call `event.preventDefault()` in the listener: the widget then closes
+as after a real report, instead of showing "Demo only. Nothing was filed." for six seconds over
+your page.
+
+## Visibility modes
+
+`data-mode` decides when the button appears, independently of `data-dry-run`.
+
+| Mode | The button appears |
+| --- | --- |
+| `on` | For everyone. The default. |
+| `manual` | Only when your code calls `window.BurnsideSteps.show()`. |
+| `query` | Once the page is opened with `?feedback=on`, until the tab is closed. |
+| `key` | Only when the page's link carries the project's access key. |
+
+In `key` mode the widget loads the project's settings to learn the key's parameter name, then sends
+that parameter's value to the relay, which decides. A successful check lasts until the tab is
+closed. The key is set on the project: see [Project settings](/project-settings#settings).
+
+The dashboard writes the mode into the snippet, so changing it means pasting the snippet again.
+
+## JavaScript API
+
+```js
+window.BurnsideSteps.start(); // begin, when the embed has data-consent="deferred"
+window.BurnsideSteps.open();  // take a screenshot and open the form
+window.BurnsideSteps.show();  // show the button
+window.BurnsideSteps.hide();  // hide the button
+```
+
+`open()` works in every mode. In `manual` mode, or before `query` or `key` mode has shown the
+button, the widget shows for as long as the report is open and hides again when it closes. A
+second `open()` while a report is open does nothing. `hide()` closes a report that is open.
+
+## Waiting for consent
+
+With `data-consent="deferred"`, the script loads and does nothing: no request, no element, no
+storage, no console capture. Call `start()` from your consent banner's accept handler. It's safe to
+call more than once.
+
+```html
+<script src="https://relay.example.com/widget.js" type="module"
+        data-project="acme"
+        data-consent="deferred"></script>
+```
+
+```js
+onConsentGranted(() => window.BurnsideSteps.start());
+```
+
+Ticking **This site uses a consent banner** on the project adds the attribute to the dashboard's
+snippet. Before `start()`, `open()`, `show()` and `hide()` only log an error.
+
+`data-mode="manual"` isn't a substitute: a manual widget is hidden, but it has started.
+
+| Without `data-consent` | With it, before `start()` |
+| --- | --- |
+| The last 50 console entries kept | Nothing captured |
+| One `localStorage` read for the button's position | None |
+| A request for the project's settings, once the button is visible, the form opens, or (in `key` mode) the link has a query string | None |
+| In `key` mode, a request carrying the key | None |
+
+## What a report contains
+
+| Field | What it holds |
+| --- | --- |
+| Title | Required, up to 120 characters. Becomes the issue title. |
+| Description | Optional, up to 5,000 characters. |
+| Reporter | Optional name, up to 100 characters, or "Anonymous". |
+| Tags | The tags picked, when the project has tags. |
+| Page | The page address. |
+| Device | Operating system and browser, from the `User-Agent` header. |
+| Screen | Window size, pixel density and pin position. |
+| Screenshot | The visible screen, with the pin. |
+| Console | The [console buffer](#the-console-buffer), unless turned off. |
+| Selected text | Text selected before pressing Comment, up to 2,000 characters. |
+
+What the relay removes before filing is on [What data is sent, and where](/data).
+
+### Commenting on selected text
+
+A reporter can select text and press **Comment** beside it. The form then shows the text as a fixed
+quote above an empty details box, with the pin where the selection was.
+
+- The quote's remove button drops it from the report.
+- **Suggest a rewrite** copies the quote into the details box once, for editing.
+- The issue shows the original quoted above what they wrote.
+
+Nothing is quoted from a masked element, a form field or the widget. Comment appears only while the
+button is visible.
+
+## Keeping things out of the screenshot
+
+`data-mask` on the embed takes a CSS selector list:
+
+```html
+<script src="https://relay.example.com/widget.js" type="module"
+        data-project="acme"
+        data-mask="#card-number, .customer-pii, [data-private]"></script>
+```
+
+Or mark an element directly:
+
+```html
+<td data-capture="exclude">Customer account number</td>
+```
+
+- Matching elements are **left out, not blurred**: the screenshot has a blank space.
+- The page is restored after the capture, even if it fails.
+- An invalid selector masks **nothing** and logs an error.
+- The selector also reaches inside open shadow roots and same-origin iframes, and an element the page
+  re-renders while the screenshot is being taken is still left out.
+- It can't reach inside a closed shadow root or an iframe from another site. Mark those with
+  `data-capture="exclude"` on the element that contains them.
+
+Mask other people's data, card and bank details, API keys shown in settings, and filled-in password
+fields.
+
+## How the screenshot is taken
+
+- Only the visible screen is captured, at up to twice the pixel density, as a JPEG.
+- The screenshot code loads when someone hovers over or focuses the camera button, or when Comment
+  appears.
+- After 300 ms the widget shows "Taking a screenshot…". If the screenshot takes too long (up to
+  about 20 seconds on a page whose fonts never finish loading), the widget gives up and opens the
+  form without one.
+- A screenshot over 5 MB is dropped, and the reporter is told it was too large.
+- Console capture pauses during the capture.
+- Fonts are embedded only from hosts the page already uses (see [What leaves the browser](/data#what-leaves-the-browser)).
+
+If the capture fails, the report can still be sent. The form tells the reporter the screenshot
+couldn't be taken, and the issue says why. The usual cause is a Content Security Policy without
+`img-src data:`: see [Add the widget to your site](/add-widget).
+
+## The console buffer
+
+From the moment the widget starts, it records `log`, `info`, `warn` and `error`, plus uncaught errors
+and unhandled promise rejections as `error`. It keeps at most 50 entries, 500 characters each, and
+20 KB in total, dropping the oldest first.
+
+Anything your application or a third-party script logs can end up in an issue. If that's a
+problem, set `data-console="off"`, and the console is never wrapped.
+
+## Versions and pinning
+
+| Address | Behavior |
+| --- | --- |
+| `/widget.js` | **Rolling.** Changes when the relay is upgraded. Browsers recheck it after a minute. Use this one. |
+| `/widget-<version>.<hash>.js` | **Pinned.** Named by a hash of its contents and cached for a year. |
+
+`/widget-manifest.json` describes the current build:
+
+```json
+{
+  "version": "2.0.0",
+  "build": "904c2659",
+  "reported": "2.0.0+904c2659",
+  "rolling": "widget.js",
+  "pinned": "widget-2.0.0.69b0ffe0.js",
+  "integrity": "sha384-...",
+  "chunks": ["widget-chunk-JSMYSAMW.js", "widget-chunk-FXSQ6S4S.js"]
+}
+```
+
+`reported` is the version sent with each report. `integrity` is the pinned file's Subresource
+Integrity hash. `chunks` are files loaded on demand, also named by their contents. Read the values
+from your own relay.
+
+<Warning>
+  A relay serves only the pinned build it was deployed with. After an upgrade, the old pinned address
+  returns 404 and the widget doesn't load until you update the tag.
+</Warning>
+
+To use Subresource Integrity, add both `integrity` and `crossorigin="anonymous"`, and only on the
+pinned address:
+
+```html
+<script src="https://relay.example.com/widget-2.0.0.69b0ffe0.js" type="module"
+        integrity="sha384-..."
+        crossorigin="anonymous"
+        data-project="acme"></script>
+```
+
+## Accessibility
+
+- The widget is a landmark region labeled "Website feedback".
+- The button is labeled "Send feedback with screenshot". Its position handle is a slider: use the
+  arrow keys or Page Up and Page Down.
+- Place the pin with the arrow keys and Enter; Shift takes larger steps.
+- The screenshot and form are modal dialogs that keep focus inside. Escape cancels, except while a
+  report is sending. If the visitor has typed a title or description, the form asks "Discard this
+  report?" before it closes.
+- The widget lives in a shadow root, so your page's CSS doesn't restyle it.

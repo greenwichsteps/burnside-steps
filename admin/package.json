@@ -1,0 +1,31 @@
+{
+  "name": "@burnsidesteps/admin",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "burnsidesteps-exports-note": "These subpaths are internal interfaces for code that builds on the admin panel from source, in this workspace or a git checkout of it. They are not a supported API: they resolve to TypeScript, nothing documents them, and the package is private, so it is never published.",
+  "exports": {
+    "./panel": "./panel.ts",
+    "./messages": "./messages.ts",
+    "./status": "./status.ts",
+    "./panel-host": "./panel-host.ts",
+    "./shell": "./shell.ts",
+    "./leave-guard": "./leave-guard.ts",
+    "./dom": "./dom.ts"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "test:browser": "vitest run -c vitest.browser.config.ts"
+  },
+  "devDependencies": {
+    "@greenwichsteps/design-system": "git+https://github.com/greenwichsteps/design-system.git#9a9c4fe1a63efbdbe4e908acc4a541421205957d",
+    "axe-core": "^4.14.1",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.0.1",
+    "playwright-core": "^1.65.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
