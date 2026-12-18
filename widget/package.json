@@ -14,7 +14,7 @@
     "@zumer/snapdom": "3.9.0"
   },
   "devDependencies": {
-    "@greenwichsteps/design-system": "git+https://github.com/greenwichsteps/design-system.git#9a9c4fe1a63efbdbe4e908acc4a541421205957d",
+    "@greenwichsteps/design-system": "git+https://github.com/greenwichsteps/design-system.git#b1c67fe48f42c59443bcdf24f8d0f6b8c845f306",
     "@types/node": "^26.6.11",
     "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",

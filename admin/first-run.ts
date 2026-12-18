@@ -62,8 +62,8 @@ const SIGN_IN_RETURN = "integrations";
 function trackerStep(oauth: boolean, host: PanelHost): string {
   // The project page's tiles, so the same question has the same control in both places.
   // What the chosen tracker means is said once, under the tiles, and follows the choice.
-  const tiles = KINDS.map((k) => `<label class="app-tile"><span class="app-tile__name">${esc(TRACKERS[k].name)}</span><input type="radio" name="fr-kind" value="${k}" aria-describedby="fr-kind-about"${k === "linear" ? " checked" : ""}></label>`).join("");
-  return `<fieldset class="ds-field" aria-describedby="fr-kind-help"><legend class="ds-label">Where should feedback go?</legend><p class="ds-help" id="fr-kind-help">Each piece of feedback becomes an issue there. You can connect more than one later.</p><div class="app-tiles">${tiles}</div><p class="ds-help" id="fr-kind-about">${esc(trackerAbout("linear", host))}</p></fieldset>
+  const tiles = KINDS.map((k) => `<label class="ds-choice"><span class="ds-choice__name">${esc(TRACKERS[k].name)}</span><input type="radio" name="fr-kind" value="${k}" aria-describedby="fr-kind-about"${k === "linear" ? " checked" : ""}></label>`).join("");
+  return `<fieldset class="ds-field" aria-describedby="fr-kind-help"><legend class="ds-label">Where should feedback go?</legend><p class="ds-help" id="fr-kind-help">Each piece of feedback becomes an issue there. You can connect more than one later.</p><div class="ds-choices">${tiles}</div><p class="ds-help" id="fr-kind-about">${esc(trackerAbout("linear", host))}</p></fieldset>
     <div id="fr-connect" class="ds-stack">${trackerBody("linear", oauth, host)}</div>`;
 }
 
@@ -102,12 +102,12 @@ export function firstRunHtml(host: PanelHost, s: FirstRunState, firstProject?: F
     // The open step's body (a snippet box, a form) sits one full gap under its title, the
     // gap its own parts keep between them; a closed step's one sentence stays tight to its title.
     const gap = i === open && !done[i] ? "ds-stack" : "ds-stack ds-stack--tight";
-    return `<li class="${gap}"><div class="row--start"><h3 class="app-step__title" id="fr-step-${i + 1}" tabindex="-1">${esc(st.title)}</h3>${badge}</div>${body}</li>`;
+    return `<li class="${gap}"><div class="ds-cluster"><h3 class="ds-h4 app-step__title" id="fr-step-${i + 1}" tabindex="-1">${esc(st.title)}</h3>${badge}</div>${body}</li>`;
   }).join("");
   // Numbered by the heading itself (a CSS counter), so the numbers start at the card's
   // left edge with the heading. role="list" because list-style: none drops the list role in Safari.
   const list = `<ol class="ds-stack app-steps" role="list">${items}</ol>`;
-  const heading = `<h2 class="ds-card__title app-setup__title" id="first-run-title">Get set up</h2>`;
+  const heading = `<h2 class="ds-card__title ds-disclosure__title" id="first-run-title">Get set up</h2>`;
   // What the card is for, and that it goes.
   const lede = `<p class="ds-note">Three steps to your first piece of feedback. This card goes away once they're done.</p>`;
   // Once a tracker and a project exist only step 3 is left, and the full card would push the
@@ -117,7 +117,7 @@ export function firstRunHtml(host: PanelHost, s: FirstRunState, firstProject?: F
   // sit flush on the lede.
   if (s.tracker && s.project) {
     const count = `${done.filter(Boolean).length} of ${done.length} done`;
-    return `<section id="first-run" class="ds-card ds-stack" aria-labelledby="first-run-title"><details class="app-setup ds-stack"><summary>${heading}<span class="ds-badge">${count}</span></summary>${lede}${list}</details></section>`;
+    return `<section id="first-run" class="ds-card ds-stack" aria-labelledby="first-run-title"><details class="ds-disclosure ds-stack"><summary>${heading}<span class="ds-badge">${count}</span></summary>${lede}${list}</details></section>`;
   }
   return `<section id="first-run" class="ds-card ds-stack" aria-labelledby="first-run-title">${heading}${lede}${list}</section>`;
 }

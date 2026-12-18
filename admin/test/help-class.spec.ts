@@ -4,7 +4,7 @@ import { SCREENS, type Fixtures } from "./browser/fixtures";
 // `.ds-help` is the kit's field hint: 14px muted text that belongs to ONE field. A section
 // explanation, an intro, a status line or a consequence sentence set in it reads as a hint to a
 // field that is not there, and a hint outside its `.ds-field` loses the field-layout rules
-// (`.app-inline > .ds-help`, the invalid-state color). Those take `.ds-note` (secondary text),
+// (`.ds-field--inline > .ds-help`, the invalid-state color). Those take `.ds-note` (secondary text),
 // `.ds-lede` (under a page title) or a plain paragraph.
 //
 // The rule, measured: every `.ds-help` has a `.ds-field` ancestor. This renders each screen the

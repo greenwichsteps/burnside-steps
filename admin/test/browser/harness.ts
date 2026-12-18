@@ -25,7 +25,7 @@ const host: PanelHost = {
   tabs,
   // A host with a plan supplies the plan box and the upgrade clause; self-host supplies neither.
   // The suite keeps them so their layout is driven in a real browser.
-  upgradeHint: `go Pro on the <button type="button" class="ds-link linklike" data-nav="nav-b">Billing screen</button>`,
+  upgradeHint: `go Pro on the <button type="button" class="ds-link" data-nav="nav-b">Billing screen</button>`,
   plans: { limited: "the free plan", full: "Pro" },
   usageLine: (u) => (Number.isFinite(u.max) ? `${u.used} of ${u.max} projects` : "Unlimited projects"),
   buildSnippet: (projectId, mode, consent) => buildSnippet(location.origin, projectId, mode, consent),

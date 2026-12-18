@@ -13,7 +13,7 @@ Limits that depend on your plan are on [Plans](/plans).
 | Project | Id | Your `data-project`. 1 to 40 characters, `a-z 0-9 -`. Can't change later. |
 | Site addresses | One per row | The only origins that may send reports. `scheme://host[:port]`, no path, up to 253 characters, up to 50. `www.` and bare domains are separate. |
 | Where feedback goes | Tracker and connection | See [Linear](/trackers/linear), [GitHub](/trackers/github), [GitLab](/trackers/gitlab). Labels and assignees: up to 50 each, up to 100 characters each. |
-| Who sees the widget | Mode | `on`, `query`, `manual` or `key`. See [Visibility modes](/widget-reference#visibility-modes). |
+| Who sees the widget | Mode | `on`, `query`, `manual`, or `key`. See [Visibility modes](/widget-reference#visibility-modes). |
 | Who sees the widget | Access key | Required in `key` mode. 16 to 256 characters; **Generate** makes one. |
 | Who sees the widget | Name in the link | Default `burnside`, as in `?burnside=yourkey`. 1 to 40 characters, `a-z A-Z 0-9 _ -`. |
 | Tags | Name and color | See [Tags](#tags). A color is a six-digit hex such as `#d33d33`; anything else is dropped. |
@@ -34,7 +34,7 @@ anywhere else.
 ## Tags
 
 Reporters can pick any number of tags. Each one picked appears in the issue's Tags row and becomes
-a label, created in the tag's color if the tracker doesn't have it yet. A new project starts with Bug, Idea and Other. A project keeps at most 50 tags, with names
+a label, created in the tag's color if the tracker doesn't have it yet. A new project starts with Bug, Idea, and Other. A project keeps at most 50 tags, with names
 up to 50 characters; extras are dropped on save. With no tags, the widget shows no tag picker.
 
 ## The badge
@@ -90,12 +90,12 @@ A reporter who hits a limit is told to wait a minute and submit again.
     Required: `teamId` (Linear), `owner` and `repo` (GitHub), `projectId` (GitLab). Without
     `connection`, the tracker's `default` connection is used.
   </Accordion>
-  <Accordion title="redactParams, flat Linear fields and PROJECT_MAP">
+  <Accordion title="redactParams, flat Linear fields, and PROJECT_MAP">
     The dashboard has no field for `redactParams`. It can be set in `PROJECT_MAP` (below), before
     the first project is saved. Saving the project in the dashboard keeps it, and keeps the flat
     `labelIds` too.
 
-    A project with no `destination` files to Linear using its flat `teamId`, `linearProjectId` and
+    A project with no `destination` files to Linear using its flat `teamId`, `linearProjectId`, and
     `labelIds`. If both exist, `destination` wins, but a Linear destination without `labelIds` uses
     the flat ones.
 

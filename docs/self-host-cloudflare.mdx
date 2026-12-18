@@ -11,7 +11,7 @@ The relay runs as a Worker in your own Cloudflare account. It updates only when 
 
 ## Have your agent do it
 
-Paste this into Claude Code, Cursor or any agent with terminal access:
+Paste this into Claude Code, Cursor, or any agent with terminal access:
 
 > Set up Burnside Steps on my site. The repo is github.com/greenwichsteps/burnside-steps. Deploy the
 > relay to my Cloudflare account, connect it to my Linear workspace, and add the widget to my site.
@@ -26,7 +26,7 @@ Swap "my Linear workspace" for "my GitHub repository" or "my GitLab project".
 
   | Step | What you do |
   | --- | --- |
-  | Tracker token | Create it in Linear, GitHub or GitLab and paste it into the dashboard |
+  | Tracker token | Create it in Linear, GitHub, or GitLab and paste it into the dashboard |
   | Log in to Cloudflare | Approve the `wrangler login` prompt in a browser |
   | Claim the dashboard | Enter the setup token and choose a password |
 </Note>
@@ -106,7 +106,7 @@ Set secrets with `pnpm --dir relay exec wrangler secret put <NAME>`. Set variabl
 
 | Name | Kind | Purpose |
 | --- | --- | --- |
-| `CONFIG` | KV binding, required | Projects, tracker tokens and the dashboard password hash. |
+| `CONFIG` | KV binding, required | Projects, tracker tokens, and the dashboard password hash. |
 | `ADMIN_SETUP_TOKEN` | secret | Claims the dashboard. At least 24 characters. |
 | `SHOTS` | R2 binding | Screenshot storage for GitHub projects. |
 | `SHOT_SIGNING_KEY` | secret | Signs screenshot URLs. Hex or standard base64. |

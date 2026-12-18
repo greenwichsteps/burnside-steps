@@ -13,7 +13,7 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import type { Page } from "playwright-core";
 
-export type Finding = { check: "scroll" | "gap" | "axe" | "font" | "swatch"; detail: string };
+export type Finding = { check: "scroll" | "gap" | "axe" | "font" | "swatch" | "hidden"; detail: string };
 
 const ORIGIN = "https://panel.test";
 
@@ -88,8 +88,8 @@ type AxeInPage = {
 export async function checkPage(page: Page): Promise<Finding[]> {
   // Fonts first: a fallback face measured before the real one lands is a different layout.
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
-  const layout = await page.evaluate((): { check: "scroll" | "gap" | "font" | "swatch"; detail: string }[] => {
-    const out: { check: "scroll" | "gap" | "font" | "swatch"; detail: string }[] = [];
+  const layout = await page.evaluate((): { check: "scroll" | "gap" | "font" | "swatch" | "hidden"; detail: string }[] => {
+    const out: { check: "scroll" | "gap" | "font" | "swatch" | "hidden"; detail: string }[] = [];
     const name = (el: Element) => {
       const cls = typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/).join(".") : "";
       return `${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}${cls}`;
@@ -121,6 +121,17 @@ export async function checkPage(page: Page): Promise<Finding[]> {
       }
     }
     for (const el of stuck) el.style.removeProperty("position");
+
+    // hidden. An element marked hidden draws nothing and takes no space. The browser's own [hidden]
+    // rule loses to any stylesheet rule that sets display, so a component's display (a close
+    // button's grid, a .ds-btn's inline-flex, a hint's block) would bring it back. Read from the
+    // element itself, not its box: inside a hidden ancestor it has no box either way.
+    // hidden="until-found" keeps its box on purpose, for find-in-page.
+    for (const el of document.querySelectorAll("[hidden]")) {
+      if (el.getAttribute("hidden")?.toLowerCase() === "until-found") continue;
+      const d = getComputedStyle(el).display;
+      if (d !== "none") out.push({ check: "hidden", detail: `${name(el)} is marked hidden but displays as ${d}` });
+    }
 
     // font. The display face is the first name in --ds-font-display; no text in the app is set in it.
     const first = (list: string) => (list.split(",")[0] ?? "").trim().replace(/^["']|["']$/g, "").toLowerCase();
@@ -175,6 +186,31 @@ export async function checkPage(page: Page): Promise<Finding[]> {
 }
 
 /**
+ * Every visible `.ds-select` narrower than the option it shows, which cuts that text off, one
+ * sentence each. A select in a row of fields may shrink, and a long option it is not showing may be
+ * cut; the chosen one may not. What the chosen option needs is measured on a copy of the select
+ * beside it, holding only that option, at max-content, then the copy is removed.
+ */
+export async function squeezedSelects(page: Page): Promise<string[]> {
+  return page.evaluate(() => [...document.querySelectorAll<HTMLSelectElement>("select.ds-select")].filter((s) => s.getBoundingClientRect().width > 0).flatMap((s) => {
+    const has = s.getBoundingClientRect().width;
+    const copy = s.cloneNode(false) as HTMLSelectElement;
+    copy.removeAttribute("id");
+    copy.append(s.options[s.selectedIndex]!.cloneNode(true));
+    copy.style.setProperty("inline-size", "max-content", "important");
+    copy.style.setProperty("min-inline-size", "max-content", "important");
+    copy.style.setProperty("position", "absolute", "important");
+    s.after(copy);
+    const needs = copy.getBoundingClientRect().width;
+    copy.remove();
+    return has + 0.5 < needs ? [`select#${s.id}: ${has.toFixed(1)}px of the ${needs.toFixed(1)}px "${s.options[s.selectedIndex]!.text}" needs`] : [];
+  }));
+}
+
+/** Window widths from a small phone to a wide desktop, with every step where the app shell or a row of fields changes shape. */
+export const SELECT_WIDTHS = [320, 375, 460, 600, 650, 700, 721, 760, 800, 850, 900, 1000, 1440] as const;
+
+/**
  * The sign-in and unreachable screens' layout, measured: the brand mark sits above the
  * title and no further right than its text, and the title's text is centered on the column to
  * within 2px. Text rather than the heading's box: the box is as wide as the column, so it is
@@ -185,19 +221,19 @@ export async function authGeometry(page: Page): Promise<{ problems: string[]; sh
   const m = await page.evaluate(() => {
     // The mark is a light/dark pair with one hidden per theme; measure the one that is drawn, and
     // report it if the theme rule shows both or neither.
-    const shown = [...document.querySelectorAll(".auth > header img")].filter((i) => getComputedStyle(i).display !== "none");
-    const mark = (shown[0] ?? document.querySelector(".auth > header img")!).getBoundingClientRect();
+    const shown = [...document.querySelectorAll(".ds-auth > header img")].filter((i) => getComputedStyle(i).display !== "none");
+    const mark = (shown[0] ?? document.querySelector(".ds-auth > header img")!).getBoundingClientRect();
     const shownCount = shown.length;
     // Which ink the page is in: data-theme where the page sets it, the OS where it cannot (a page
     // with no script). The drawn mark must be that ink's variant.
     const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
     const wrongInk = shown.some((i) => (i as HTMLImageElement).src.includes(dark ? "-light." : "-dark."));
-    const h1 = document.querySelector(".auth > main h1")!;
+    const h1 = document.querySelector(".ds-auth > main h1")!;
     const range = document.createRange();
     range.selectNodeContents(h1);
     const text = range.getBoundingClientRect();
     const box = h1.getBoundingClientRect();
-    const column = document.querySelector(".auth > main")!.getBoundingClientRect();
+    const column = document.querySelector(".ds-auth > main")!.getBoundingClientRect();
     return {
       shownCount, wrongInk,
       mark: { left: mark.left, right: mark.right, bottom: mark.bottom },

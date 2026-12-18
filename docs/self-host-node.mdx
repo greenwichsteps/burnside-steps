@@ -3,7 +3,7 @@ title: "Self-host on Node"
 description: "Run the Burnside Steps relay on your own server with Docker or Node, with no Cloudflare account."
 ---
 
-The relay runs as one Node process on your own server, behind a TLS reverse proxy (Caddy, nginx or Cloudflare Tunnel). Settings live in one JSON file and screenshots on disk.
+The relay runs as one Node process on your own server, behind a TLS reverse proxy (Caddy, nginx, or Cloudflare Tunnel). Settings live in one JSON file and screenshots on disk.
 
 ## Install
 
@@ -55,7 +55,7 @@ The relay runs as one Node process on your own server, behind a TLS reverse prox
         pnpm --dir relay prepack
         ```
 
-        `prepack` builds the widget, dashboard and server. Without it there's no `relay/dist/server.js` to run.
+        `prepack` builds the widget, dashboard, and server. Without it there's no `relay/dist/server.js` to run.
       </Step>
       <Step title="Create .env">
         ```bash
@@ -126,7 +126,7 @@ per visitor. Without it, the relay sees every request as coming from the proxy.
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `PORT` | `8787` | Listen port. |
-| `DATA_DIR` | `./data` (`/data` in Docker) | Holds `config.json`, `shots/` and an optional `favicon.svg`. |
+| `DATA_DIR` | `./data` (`/data` in Docker) | Holds `config.json`, `shots/`, and an optional `favicon.svg`. |
 | `PUBLIC_BASE_URL` | `http://localhost:$PORT` | Your public https origin, for screenshot URLs and CORS. Set it. |
 | `TRUSTED_PROXIES` | none | The address your reverse proxy reaches the relay from (comma-separated if several). IPv4 ranges are accepted but trust everything in them. Set it, or every visitor shares one rate limit. An invalid entry stops the relay at startup. |
 | `ADMIN_SETUP_TOKEN` | none | Claims the dashboard. At least 24 characters. |
@@ -144,7 +144,7 @@ Rotating secrets is covered in [Upgrading and maintenance](/maintenance).
 
 ## Data and backups
 
-`DATA_DIR/config.json` holds project settings, tracker tokens and the dashboard password hash, written with `0600` permissions. Keep `DATA_DIR` private and back it up whole.
+`DATA_DIR/config.json` holds project settings, tracker tokens, and the dashboard password hash, written with `0600` permissions. Keep `DATA_DIR` private and back it up whole.
 
 ## Screenshots
 
@@ -160,6 +160,6 @@ Put an SVG named `favicon.svg` in `DATA_DIR`. The relay uses it at once with no 
 
 ## Compression and health checks
 
-The relay compresses its own JavaScript, CSS, HTML, JSON and SVG (brotli or gzip), so your proxy needs no compression setting. For uptime monitoring, use `GET /api/health`: see [Health checks](/maintenance#health-checks).
+The relay compresses its own JavaScript, CSS, HTML, JSON, and SVG (brotli or gzip), so your proxy needs no compression setting. For uptime monitoring, use `GET /api/health`: see [Health checks](/maintenance#health-checks).
 
 If Burnside Steps is useful to you, you can chip in to the [Coffee Fund](https://buy.stripe.com/4gMcN45651zXdLV3Me4Rq0f). It's optional and changes nothing about what you get.

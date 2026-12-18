@@ -26,9 +26,9 @@ report.
 
 A report contains:
 
-- Title, description, reporter name and tags.
+- Title, description, reporter name, and tags.
 - The full page address.
-- Window size, pixel density and pin position.
+- Window size, pixel density, and pin position.
 - A JPEG of the visible screen, minus masked elements.
 - Up to 50 recent [console entries](/widget-reference#the-console-buffer), unless `data-console="off"`.
 - Selected text, when the reporter comments on it.
@@ -53,12 +53,12 @@ The same rules apply on Hosted and on a relay you run.
   name is one of `token`, `access_token`, `id_token`, `refresh_token`, `auth`, `authorization`,
   `code`, `key`, `apikey`, `api_key`, `secret`, `client_secret`, `password`, `passwd`, `pwd`,
   `session`, `sessionid`, `sid`, `sig`, `signature`, `email`, `otp`, `state`, `nonce`, or contains
-  `token`, `password`, `passwd`, `secret`, `apikey` or `credential` (such as `reset_password_token`).
-  Case, `_` and `-` are ignored. Add names with [`redactParams`](/project-settings#stored-fields). In a hash route such as `#/reset?token=…`,
+  `token`, `password`, `passwd`, `secret`, `apikey`, or `credential` (such as `reset_password_token`).
+  Case, `_`, and `-` are ignored. Add names with [`redactParams`](/project-settings#stored-fields). In a hash route such as `#/reset?token=…`,
   the route is kept like any page path, and what follows the `?` counts as parameters.
 - Console lines and selected text also lose, by the same list of names, a parameter after `?`, `&`,
-  `#` or `;` that isn't part of a full address, and a JSON value such as `"email":"…"`. In logged
-  JSON, `code`, `state` and `key` are kept when the value looks like a diagnostic (such as
+  `#`, or `;` that isn't part of a full address, and a JSON value such as `"email":"…"`. In logged
+  JSON, `code`, `state`, and `key` are kept when the value looks like a diagnostic (such as
   `ERR_BAD_REQUEST`). After `Authorization:`, the `Bearer` or `Basic` token is removed; elsewhere,
   only a token that looks like a credential is. Other text is filed as written.
 - Text the reporter types is filed as written, except a description under selected text, which is

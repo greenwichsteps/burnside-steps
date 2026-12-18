@@ -90,7 +90,7 @@ function railShell(active: string, bodyHtml: string): string {
   // screen-reader user landing on the first-run setup flow would have no way to skip to it and no
   // structure to move through. Both selectors here and in the kit are class-based, so the tags
   // carry no layout.
-  return `<div class="mk"><header class="brandbar"><img class="wm wm--on-light" src="/identity/burnside/wordmark-short-light.svg" alt="Burnside Steps"><img class="wm wm--on-dark" src="/identity/burnside/wordmark-short-dark.svg" alt="Burnside Steps"><span class="tag">First-run setup</span></header>
+  return `<div class="mk"><header class="brandbar"><img class="wm ds-only-light" src="/identity/burnside/wordmark-short-light.svg" alt="Burnside Steps"><img class="wm ds-only-dark" src="/identity/burnside/wordmark-short-dark.svg" alt="Burnside Steps"><span class="tag">First-run setup</span></header>
     <main class="ds-shell"><div class="ds-shell__side rail">${rail}</div><div class="ds-shell__main">${bodyHtml}</div></main></div>`;
 }
 
@@ -122,7 +122,7 @@ export function renderSecret(host: PanelHost, node = false): void {
     <div class="cmdstep"><div class="cmdlbl"><span class="n">2</span>Save it as the setup secret</div>
       <div class="ds-code"><button class="ds-btn ds-btn--sm ds-code__copy" data-copy="${esc(put)}">Copy</button><code class="ln">${save.prompt ? `<span class="pr">$ </span>` : ""}${esc(put)}</code></div>
       <p class="cmdnote">${esc(save.note)}</p></div>
-    <div class="status"><span class="pulse"></span><span class="w">Watching for the secret…</span><button class="ds-link linklike" id="checknow">Check now</button></div>
+    <div class="status"><span class="pulse"></span><span class="w">Watching for the secret…</span><button class="ds-link" id="checknow">Check now</button></div>
     <p class="ds-note" id="check-msg" role="status"></p>`);
   wireCopyButtons(app);
   // An answer that arrives after the claim step is showing is ignored: a second check in flight
@@ -153,7 +153,7 @@ export function renderClaim(host: PanelHost, node = false): void {
     <label class="ds-label" for="setupToken">Setup token</label><input class="ds-input" id="setupToken" type="password" autocomplete="off" aria-describedby="setupToken-help"><p class="ds-note" id="setupToken-help">The value you saved as ADMIN_SETUP_TOKEN.</p>
     <label class="ds-label" for="pw">Password</label><input class="ds-input" id="pw" type="password" autocomplete="new-password" aria-describedby="pw-help"><p class="ds-note" id="pw-help">You'll sign in to this page with it from now on. At least 8 characters.</p>
     <div id="msg" role="status"></div>
-    <div class="btnrow"><button id="go" class="ds-btn ds-btn--accent">Save and continue</button></div>`);
+    <div class="ds-cluster btnrow"><button id="go" class="ds-btn ds-btn--accent">Save and continue</button></div>`);
   document.getElementById("go")!.onclick = oneAtATime(async () => {
     const setupToken = (document.getElementById("setupToken") as HTMLInputElement).value;
     const pw = (document.getElementById("pw") as HTMLInputElement).value;

@@ -37,7 +37,7 @@ Find what you see, then apply the fix. Widget console messages start with `[Burn
 </Accordion>
 
 <Accordion title="The html element establishes a containing block">
-**What you see:** `[BurnsideSteps] The <html> element establishes a containing block (transform, filter, perspective, will-change or contain), so no fixed-position element on this page can be pinned to the viewport, this widget included.`
+**What you see:** `[BurnsideSteps] The <html> element establishes a containing block (transform, filter, perspective, will-change, or contain), so no fixed-position element on this page can be pinned to the viewport, this widget included.`
 
 **Fix:** move that declaration from `<html>` onto an element inside it.
 </Accordion>
@@ -53,7 +53,7 @@ Find what you see, then apply the fix. Widget console messages start with `[Burn
 <Accordion title="Could not load the widget config">
 **What you see:** `[BurnsideSteps] could not load the widget config for project "..." (HTTP 403; the project may not exist, or https://your-site.example may not be in its allowed origins)`. Submitting then says "This site couldn't accept your feedback."
 
-**Fix:** add the origin the console names to the project's **Site addresses** (scheme, host and port must match exactly, so `https://example.com` and `https://www.example.com` are two entries), and check `data-project`. See [Project settings](/project-settings).
+**Fix:** add the origin the console names to the project's **Site addresses** (scheme, host, and port must match exactly, so `https://example.com` and `https://www.example.com` are two entries), and check `data-project`. See [Project settings](/project-settings).
 </Accordion>
 
 <Accordion title="Connection refused by the Content Security Policy">

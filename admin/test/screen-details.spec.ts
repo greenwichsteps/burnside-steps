@@ -4,7 +4,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 // Integrations' buttons and the Screenshots rows. The host has an upgrade screen, so the notes that
 // link to it render.
 
-const UPGRADE = `go Pro on the <button type="button" class="ds-link linklike" data-nav="nav-b">Billing screen</button>`;
+const UPGRADE = `go Pro on the <button type="button" class="ds-link" data-nav="nav-b">Billing screen</button>`;
 function host(render = vi.fn()) {
   return {
     apiBase: "/admin/api",
@@ -144,12 +144,12 @@ describe("Integrations, a connected tracker", () => {
     expect(badge.classList.contains("ds-badge--success")).toBe(true);
   });
 
-  it("keeps Disconnect secondary until its confirmation, in an .app-actions row", async () => {
+  it("keeps Disconnect secondary until its confirmation, in a .ds-cluster row", async () => {
     await connected();
     const off = document.getElementById("linear-disconnect")!;
     expect(off.className).toBe("ds-btn ds-btn--secondary");
     const row = off.parentElement!;
-    expect(row.className).toBe("app-actions");
+    expect(row.className).toBe("ds-cluster");
   });
 });
 
@@ -195,7 +195,7 @@ describe("Screenshots", () => {
   it("styles the project filter as every other dropdown, in the aligned search row", async () => {
     await screen();
     expect(document.getElementById("shot-project")!.className).toBe("ds-select");
-    const row = document.querySelector(".app-searchrow")!;
+    const row = document.querySelector(".ds-fieldrow")!;
     expect([...row.children].map((c) => c.id || c.querySelector("select, input")!.id)).toEqual(["shot-project", "shot-submission", "shot-search"]);
   });
 });

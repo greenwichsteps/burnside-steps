@@ -225,10 +225,10 @@ describe("the project page", () => {
     const radios = [...document.querySelectorAll('input[type="radio"]')];
     expect(radios.length, "control: no radios rendered").toBeGreaterThanOrEqual(7);
     // The tracker choice is tiles in a grid; every other radio is a .ds-check.
-    const tiles = radios.filter((r) => r.closest(".app-tile"));
+    const tiles = radios.filter((r) => r.closest(".ds-choice"));
     expect(tiles.map((r) => (r as HTMLInputElement).value), "the tracker choice is not three tiles").toEqual(["linear", "github", "gitlab"]);
-    for (const r of tiles) expect(r.closest(".app-tile")!.parentElement!.classList.contains("app-tiles")).toBe(true);
-    const checks = radios.filter((r) => !r.closest(".app-tile"));
+    for (const r of tiles) expect(r.closest(".ds-choice")!.parentElement!.classList.contains("ds-choices")).toBe(true);
+    const checks = radios.filter((r) => !r.closest(".ds-choice"));
     expect(checks.every((r) => r.closest(".ds-check")), "a radio that is neither a tile nor a .ds-check").toBe(true);
     const bare = checks.map((r) => r.closest(".ds-check")!).filter((label) => label.parentElement!.classList.contains("ds-stack")).map((l) => l.textContent!.trim());
     expect(bare, "choices laid out inline, straight in a stack").toEqual([]);
@@ -412,7 +412,7 @@ describe("the project page", () => {
       await click("save");
       expect(sent(calls)).toEqual([]);
       expect(document.activeElement?.id).toBe("id");
-      expect(document.getElementById("id-hint")!.textContent).toBe("A project id can use lowercase letters, numbers and hyphens, up to forty characters.");
+      expect(document.getElementById("id-hint")!.textContent).toBe("A project id can use lowercase letters, numbers, and hyphens, up to forty characters.");
       expect($("msg").textContent).toBe("");
     });
 

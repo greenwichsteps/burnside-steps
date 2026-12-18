@@ -136,8 +136,8 @@ const silent: Fixtures = () => ({ status: 404, body: { error: "not found" } });
 export const SCREENS: Record<string, Screen> = {
   // The two screens outside the shell. `ready` is the whole screen: title, intro, the control it
   // exists for.
-  "sign in": { fixtures: silent, ready: until.all(until.visible(".auth > main h1", "Sign in"), until.visible(".auth > main .ds-lede", "Sign in to manage this relay"), until.visible(".auth > header img[alt='Burnside Steps']:visible"), until.visible("#pw"), until.visible("#go", "Sign in"), until.visible(".auth__forgot", "Forgot your password?"), until.count("a[href^='https://burnsidesteps.com']", 0)) },
-  "unreachable": { fixtures: silent, ready: until.all(until.visible(".auth > main h1", "Couldn't reach the relay"), until.visible(".auth > main .ds-lede", "This page didn't get an answer from the relay"), until.visible("#retry", "Try again"), until.count(".auth a", 0)) },
+  "sign in": { fixtures: silent, ready: until.all(until.visible(".ds-auth > main h1", "Sign in"), until.visible(".ds-auth > main .ds-lede", "Sign in to manage this relay"), until.visible(".ds-auth > header img[alt='Burnside Steps']:visible"), until.visible("#pw"), until.visible("#go", "Sign in"), until.visible(".auth__forgot", "Forgot your password?"), until.count("a[href^='https://burnsidesteps.com']", 0)) },
+  "unreachable": { fixtures: silent, ready: until.all(until.visible(".ds-auth > main h1", "Couldn't reach the relay"), until.visible(".ds-auth > main .ds-lede", "This page didn't get an answer from the relay"), until.visible("#retry", "Try again"), until.count(".ds-auth a", 0)) },
   // The setup wizard's two screens; on a phone the secret step is the one at risk of being cut off.
   "wizard: secret": { fixtures: silent, ready: until.all(until.visible(".stitle", "Set the setup secret"), until.count(".cmdstep .ds-code__copy", 2)) },
   "wizard: secret, node": { fixtures: silent, ready: until.all(until.visible(".stitle", "Set the setup secret"), until.visible(".cmdstep", "ADMIN_SETUP_TOKEN=")) },

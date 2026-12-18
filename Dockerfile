@@ -12,7 +12,7 @@
 # Node 22 is enough here: the image builds and runs the relay, whose floor is relay/package.json's
 # `>=20`. The root package.json's `engines` (`^24 || >=26`) is for the development toolchain
 # (Vitest, wrangler), which nothing here runs: `pnpm install` below warns about it and continues.
-FROM node:22-slim@sha256:43ac6c60b8f89723f746e8a92ce91abd5017e627ce1ddfe4238355d3a30b772c AS build
+FROM node:22-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS build
 WORKDIR /app
 RUN corepack enable && corepack prepare pnpm@11.2.2 --activate
 COPY . .
@@ -25,7 +25,7 @@ RUN pnpm --dir widget build \
  && node relay/scripts/copy-assets.mjs \
  && pnpm --dir relay build:node
 
-FROM node:22-slim@sha256:43ac6c60b8f89723f746e8a92ce91abd5017e627ce1ddfe4238355d3a30b772c AS run
+FROM node:22-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS run
 WORKDIR /app
 RUN useradd -r -u 10001 relay && mkdir /data && chown relay /data
 COPY --from=build /app/relay/dist ./dist

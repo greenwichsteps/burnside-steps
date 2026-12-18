@@ -37,9 +37,9 @@ function dialogEl(): HTMLDialogElement {
   dlg.className = "ds-modal";
   dlg.setAttribute("aria-labelledby", "leave-title");
   dlg.setAttribute("aria-describedby", "leave-text");
-  dlg.innerHTML = `<h2 class="ds-h3" id="leave-title">Leave without saving?</h2>
+  dlg.innerHTML = `<h2 id="leave-title">Leave without saving?</h2>
     <p id="leave-text">Your changes to this project haven't been saved.</p>
-    <div class="row--start">
+    <div class="ds-cluster ds-cluster--fill">
       <button type="button" class="ds-btn ds-btn--secondary" id="leave-keep" autofocus>Keep editing</button>
       <button type="button" class="ds-btn ds-btn--danger" id="leave-go">Leave without saving</button>
     </div>`;

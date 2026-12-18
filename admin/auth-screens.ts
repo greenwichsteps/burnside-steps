@@ -14,9 +14,9 @@ import { fail } from "./status";
  * a hundred pixels in from the corner on a wide screen and pad the box a second time on a phone.
  */
 function authShell(inner: string): string {
-  return `<div class="auth">
-    <header class="auth__header"><img class="auth__mark auth__mark--on-light" src="/identity/burnside/wordmark-short-light.svg" alt="Burnside Steps" width="150" height="26"><img class="auth__mark auth__mark--on-dark" src="/identity/burnside/wordmark-short-dark.svg" alt="Burnside Steps" width="150" height="26"></header>
-    <main class="auth__box ds-stack">${inner}</main>
+  return `<div class="ds-auth">
+    <header class="auth__header"><img class="ds-auth__mark ds-only-light" src="/identity/burnside/wordmark-short-light.svg" alt="Burnside Steps" width="150" height="26"><img class="ds-auth__mark ds-only-dark" src="/identity/burnside/wordmark-short-dark.svg" alt="Burnside Steps" width="150" height="26"></header>
+    <main class="ds-auth__box ds-stack">${inner}</main>
   </div>`;
 }
 
@@ -34,7 +34,7 @@ export function renderLogin(onSignedIn: () => void): void {
   mount(authShell(`<h1 class="ds-h1">Sign in</h1>
     <p class="ds-lede">Sign in to manage this relay's projects and integrations.</p>
     <div class="ds-card ds-stack"><div><label class="ds-label" for="pw">Admin password</label><input class="ds-input" id="pw" type="password" autocomplete="current-password"></div>
-     <div id="msg" role="status"></div><div class="auth__actions"><button id="go" class="ds-btn ds-btn--accent">Sign in</button><a class="ds-link auth__forgot" href="${RESET_DOCS}">Forgot your password?</a></div></div>`));
+     <div id="msg" role="status"></div><div class="ds-cluster ds-cluster--between"><button id="go" class="ds-btn ds-btn--accent">Sign in</button><a class="ds-link auth__forgot" href="${RESET_DOCS}">Forgot your password?</a></div></div>`));
   const submit = oneAtATime(async () => {
     const pw = (document.getElementById("pw") as HTMLInputElement).value;
     const { status, body } = await api("/login", { method: "POST", body: JSON.stringify({ password: pw }) });

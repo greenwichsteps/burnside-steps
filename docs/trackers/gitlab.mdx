@@ -7,12 +7,12 @@ description: "Connect GitLab, on gitlab.com or your own server, so each report b
 
 Open [gitlab.com/-/user_settings/personal_access_tokens](https://gitlab.com/-/user_settings/personal_access_tokens)
 (on your own server: avatar, **Preferences**, **Access tokens**). Name the token Burnside Steps,
-tick the `api` scope, create it and copy it. A project access token with `api` also works and
+tick the `api` scope, create it, and copy it. A project access token with `api` also works and
 reaches only that project. Issues are filed as the token's owner.
 
 ## Add it to the relay
 
-In the dashboard, open **Integrations**, choose GitLab, paste the token into **API key** and save. **Replace API key** swaps in a new token without breaking the projects that use it.
+In the dashboard, open **Integrations**, choose GitLab, paste the token into **API key**, and save. **Replace API key** swaps in a new token without breaking the projects that use it.
 The relay sends the token only to gitlab.com or a host you've allowed. On Hosted, which reaches
 gitlab.com, it checks the token and names the connection after its user. On a relay you run, a
 token's server is set per project, so the relay can't check it when you add it: the connection is
@@ -63,7 +63,7 @@ Hosted files only to gitlab.com. To file to your own GitLab server, run your own
 gitlab.com needs no setup. For your own server, add its hostname to `GITLAB_ALLOWED_HOSTS` on your
 relay. Until then, the dashboard won't save a project naming it and the relay won't file to it.
 
-- A comma-separated list of exact hostnames, with no scheme, path or port. `example.com` doesn't
+- A comma-separated list of exact hostnames, with no scheme, path, or port. `example.com` doesn't
   allow `gitlab.example.com`.
 - The relay connects over HTTPS and never follows redirects.
 - `localhost` and literal private IP addresses are refused even when listed.

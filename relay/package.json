@@ -52,8 +52,8 @@
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.10.3",
-    "@cloudflare/workers-types": "^5.20261202.1",
-    "@greenwichsteps/design-system": "git+https://github.com/greenwichsteps/design-system.git#9a9c4fe1a63efbdbe4e908acc4a541421205957d",
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "@greenwichsteps/design-system": "git+https://github.com/greenwichsteps/design-system.git#b1c67fe48f42c59443bcdf24f8d0f6b8c845f306",
     "esbuild": "^0.28.2",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",

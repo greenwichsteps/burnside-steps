@@ -29,14 +29,14 @@ afterEach(() => vi.unstubAllGlobals());
 describe("a connected tracker", () => {
   it("frames every action the same way: Check again, Rename, Replace key and Disconnect are all secondary buttons", async () => {
     await render(CONNECTED);
-    const buttons = [...section("linear").querySelectorAll<HTMLButtonElement>(".app-actions > button")];
+    const buttons = [...section("linear").querySelectorAll<HTMLButtonElement>(".ds-cluster > button")];
     expect(buttons.map((b) => b.id)).toEqual(["linear-check", "linear-rename", "linear-replace", "linear-disconnect"]);
     for (const b of buttons) expect(b.className, b.id).toBe("ds-btn ds-btn--secondary");
     // GitHub has Check again too; its four buttons match.
-    expect([...section("github").querySelectorAll(".app-actions > button")].map((b) => b.className)).toEqual(["ds-btn ds-btn--secondary", "ds-btn ds-btn--secondary", "ds-btn ds-btn--secondary", "ds-btn ds-btn--secondary"]);
+    expect([...section("github").querySelectorAll(".ds-cluster > button")].map((b) => b.className)).toEqual(["ds-btn ds-btn--secondary", "ds-btn ds-btn--secondary", "ds-btn ds-btn--secondary", "ds-btn ds-btn--secondary"]);
     // Add another is about the tracker, not this key: it sits under the row, framed the same.
     const add = section("linear").querySelector<HTMLButtonElement>("#linear-add")!;
-    expect(add.closest(".app-actions"), "Add another sits in the key's row of actions").toBeNull();
+    expect(add.closest(".ds-cluster"), "Add another sits in the key's row of actions").toBeNull();
     expect(add.className).toBe("ds-btn ds-btn--secondary");
   });
 
@@ -71,7 +71,7 @@ describe("every tracker section", () => {
 
   it("numbers the steps to get a key with the app's numbered list", async () => {
     await render(CONNECTED);
-    expect(section("gitlab").querySelector("ol")!.classList.contains("app-numbered")).toBe(true);
+    expect(section("gitlab").querySelector("ol")!.classList.contains("ds-numbered")).toBe(true);
   });
 });
 
@@ -98,7 +98,7 @@ describe("the Disconnect question", () => {
     const keep = document.getElementById("linear-disconnect-keep")!;
     const question = document.getElementById("linear-disconnect-consequence")!;
     expect(go.parentElement, "the buttons stretch to fill the row").toBe(keep.parentElement);
-    expect(go.parentElement!.classList.contains("app-actions")).toBe(true);
+    expect(go.parentElement!.classList.contains("ds-cluster")).toBe(true);
     expect(keep.className, "Keep it has no outline, so it reads as loose text").toBe("ds-btn ds-btn--secondary");
     expect(question.parentElement, "nothing spaces the question from its buttons").toBe(go.parentElement!.parentElement);
     expect(question.parentElement!.classList.contains("ds-stack")).toBe(true);

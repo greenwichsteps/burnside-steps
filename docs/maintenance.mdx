@@ -18,7 +18,7 @@ pnpm install
 pnpm run deploy
 ```
 
-From a fork, pull from the original repository instead (for example `git pull upstream main`). If git reports a conflict in `relay/wrangler.jsonc`, keep your KV namespace `id` and any bindings you added. Your projects, connections and password live in KV and are kept.
+From a fork, pull from the original repository instead (for example `git pull upstream main`). If git reports a conflict in `relay/wrangler.jsonc`, keep your KV namespace `id` and any bindings you added. Your projects, connections, and password live in KV and are kept.
 
 </Tab>
 <Tab title="Docker">
@@ -194,7 +194,7 @@ Rotate first, investigate afterwards.
 1. **`ADMIN_SETUP_TOKEN`:** delete it if the dashboard is claimed.
 2. **`SHOT_SIGNING_KEY`:** rotate it. A leaked key can sign links to any stored screenshot, which is worse than losing old links.
 3. **Admin password:** [reset it](#resetting-the-admin-password). **Sign out** in the dashboard also ends every session, not just yours.
-4. **Tracker token:** revoke it in Linear, GitHub or GitLab. Removing it from the relay doesn't stop anyone else using it.
+4. **Tracker token:** revoke it in Linear, GitHub, or GitLab. Removing it from the relay doesn't stop anyone else using it.
 5. **`LINEAR_OAUTH_CLIENT_SECRET`:** replace it in your Linear OAuth application and set the new value on the relay.
 
 ## Uninstalling
@@ -220,7 +220,7 @@ pnpm --dir relay exec wrangler r2 bucket delete burnside-shots
 </Tab>
 <Tab title="Node or Docker">
 
-Run `docker compose down`, or stop the process. Then delete `./data` (or your `DATA_DIR`): it holds project settings, tracker tokens, the password hash and screenshots.
+Run `docker compose down`, or stop the process. Then delete `./data` (or your `DATA_DIR`): it holds project settings, tracker tokens, the password hash, and screenshots.
 
 </Tab>
 </Tabs>

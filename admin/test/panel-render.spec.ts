@@ -41,7 +41,7 @@ describe("renderPanel", () => {
     ] } });
     const { renderPanel } = await mountApp();
     await renderPanel(SELF_HOST);
-    const names = [...document.querySelectorAll(".ds-list__row .app-row__name")].map((b) => [b.getAttribute("data-open"), b.textContent]);
+    const names = [...document.querySelectorAll(".ds-list__row .ds-list__link")].map((b) => [b.getAttribute("data-open"), b.textContent]);
     expect(names).toEqual([["acme", "Acme"], ["demo", "Demo"]]);
   });
 

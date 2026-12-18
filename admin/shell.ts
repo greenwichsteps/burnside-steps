@@ -63,7 +63,7 @@ export function shell(host: PanelHost, active: string, inner: string): string {
   return `<div class="ds-app">
   <aside class="ds-app__sidebar">
     <div class="ds-app__bar">
-      <button type="button" class="app-brand" id="nav-home" aria-label="Burnside Steps, Projects"><img class="app-brand__wm app-brand__wm--on-light" src="/identity/burnside/wordmark-short-light.svg" alt="" width="127" height="22"><img class="app-brand__wm app-brand__wm--on-dark" src="/identity/burnside/wordmark-short-dark.svg" alt="" width="127" height="22"></button>
+      <button type="button" class="ds-app__brand" id="nav-home" aria-label="Burnside Steps, Projects"><img class="ds-only-light" src="/identity/burnside/wordmark-short-light.svg" alt="" width="127" height="22"><img class="ds-only-dark" src="/identity/burnside/wordmark-short-dark.svg" alt="" width="127" height="22"></button>
       <button type="button" class="ds-btn ds-btn--secondary ds-btn--sm ds-app__menu-toggle" id="nav-menu" aria-expanded="false" aria-controls="app-menu">Menu</button>
     </div>
     <div class="ds-app__menu" id="app-menu">

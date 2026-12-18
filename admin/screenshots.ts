@@ -67,7 +67,7 @@ export async function renderScreenshots(host: PanelHost): Promise<void> {
   // The help stays inside its field, which is where a .ds-help belongs. The report-id
   // field takes the slack, because it holds the content whose length the operator cannot control.
   const controls = `<div class="ds-card ds-stack">
-    <div class="app-searchrow">
+    <div class="ds-fieldrow">
       <div class="ds-field"><label class="ds-label" for="shot-project">Project</label><select class="ds-select" id="shot-project">${options}</select></div>
       <div class="ds-field"><label class="ds-label" for="shot-submission">Report id</label><input class="ds-input" id="shot-submission" value="${esc(submission)}" aria-describedby="shot-submission-help"><p class="ds-help" id="shot-submission-help">Shown at the end of each issue Burnside Steps files.</p></div>
       <button type="button" class="ds-btn ds-btn--accent" id="shot-search">Search</button>
@@ -94,7 +94,7 @@ export async function renderScreenshots(host: PanelHost): Promise<void> {
         </div>
       </div>
       <button type="button" class="ds-btn ds-btn--secondary ds-btn--sm" id="${ids.del(i)}">Delete</button>
-      <div class="app-row__extra" id="${ids.slot(i)}"></div>
+      <div class="ds-list__extra" id="${ids.slot(i)}"></div>
     </li>`;
   }).join("");
 

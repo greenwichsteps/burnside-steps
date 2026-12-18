@@ -64,7 +64,7 @@ export const TRACKERS: Record<TrackerKind, { name: string; about: string; steps:
     about: "In a GitHub repository.",
     steps: [
       "Name it Burnside Steps and choose the repositories that will receive feedback.",
-      "Generate it, copy it and paste it below.",
+      "Generate it, copy it, and paste it below.",
     ],
     permissions: "Recommended: a fine-grained token limited to the repositories you want feedback in, with Issues set to Read and write. A fine-grained token covers one account or organization, so add one for each. A classic token with the repo scope also works, but it can reach every repository you can.",
     settingsUrl: "https://github.com/settings/personal-access-tokens/new",
@@ -78,7 +78,7 @@ export const TRACKERS: Record<TrackerKind, { name: string; about: string; steps:
     about: "In a GitLab project on gitlab.com or your own GitLab server.",
     steps: [
       "Name it Burnside Steps and select the api scope.",
-      "Create it, copy it and paste it below.",
+      "Create it, copy it, and paste it below.",
     ],
     permissions: "A personal or project access token with the api scope.",
     settingsUrl: "https://gitlab.com/-/user_settings/personal_access_tokens",
@@ -156,12 +156,12 @@ function keyFormHtml(kind: TrackerKind, idPrefix: string, host?: PanelHost, canc
   const link = `<a class="ds-link" id="${i.token}-settings" href="${esc(t.settingsUrl)}" target="_blank" rel="noopener">${esc(t.linkLabel)} (opens in a new tab)</a>${note ? `. ${esc(note)}` : ""}`;
   // The how-to is one block under its own subheading, so it reads as instructions for the field
   // below rather than as the loudest thing in the section.
-  return `<div class="ds-stack ds-stack--tight"><h3 class="app-subhead" id="${i.token}-how">Get an API key from ${esc(t.name)}</h3>
-    <ol class="ds-stack ds-stack--tight app-numbered" role="list"><li>${link}</li>${t.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
+  return `<div class="ds-stack ds-stack--tight"><h3 class="ds-h4" id="${i.token}-how">Get an API key from ${esc(t.name)}</h3>
+    <ol class="ds-stack ds-stack--tight ds-numbered" role="list"><li>${link}</li>${t.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
     <p>${esc(t.permissions)}</p></div>
     <div class="ds-field"><label class="ds-label" for="${i.token}">${esc(t.label)}</label><input class="ds-input" id="${i.token}" type="password" placeholder="${esc(t.placeholder)}" autocomplete="off" aria-describedby="${i.token}-hint"><p class="ds-help" data-field-hint id="${i.token}-hint">${esc(t.hint)}</p></div>
     <div id="${i.msg}" role="status"></div>
-    <div class="ds-stack ds-stack--tight"><div${cancelId ? ` class="app-actions"` : ""}><button type="button" class="ds-btn ds-btn--accent" id="${i.connect}" aria-describedby="${i.connect}-help">${esc(connectLabel)}</button>${cancelId ? cancelButton(cancelId) : ""}</div><p class="ds-note" id="${i.connect}-help">Burnside Steps checks the API key with the tracker before saving it.</p></div>`;
+    <div class="ds-stack ds-stack--tight"><div${cancelId ? ` class="ds-cluster"` : ""}><button type="button" class="ds-btn ds-btn--accent" id="${i.connect}" aria-describedby="${i.connect}-help">${esc(connectLabel)}</button>${cancelId ? cancelButton(cancelId) : ""}</div><p class="ds-note" id="${i.connect}-help">Burnside Steps checks the API key with the tracker before saving it.</p></div>`;
 }
 
 /**
@@ -224,7 +224,7 @@ const ENV_VAR: Partial<Record<TrackerKind, string>> = { linear: "LINEAR_TOKEN" }
 const sectionHtml = (kind: TrackerKind, body: string, connected: boolean): string => {
   const t = TRACKERS[kind];
   const badge = connected ? `<span class="ds-badge ds-badge--success">Connected</span>` : "";
-  return `<section class="ds-settings__section" aria-labelledby="sec-${kind}-title"><div class="ds-settings__aside"><div class="row--start"><h2 class="ds-card__title" id="sec-${kind}-title">${esc(t.name)}</h2>${badge}</div></div><div class="ds-settings__body ds-stack">${body}</div></section>`;
+  return `<section class="ds-settings__section" aria-labelledby="sec-${kind}-title"><div class="ds-settings__aside"><div class="ds-cluster"><h2 class="ds-card__title" id="sec-${kind}-title">${esc(t.name)}</h2>${badge}</div></div><div class="ds-settings__body ds-stack">${body}</div></section>`;
 };
 
 const since = (ms?: number) => (typeof ms === "number" ? ` since ${readableDate(ms)}` : "");
@@ -301,7 +301,7 @@ function actionsHtml(kind: TrackerKind, c: Connection, p: string, host: PanelHos
   // Each line opens with its button's name: under a row of four buttons, a note names nothing by
   // position alone.
   const help = helps.map(([suffix, text]) => `<p class="ds-note" id="${p}-${suffix}-help"><strong>${esc(ACTION_NAME[suffix as keyof typeof ACTION_NAME])}</strong> ${esc(text)}</p>`).join("");
-  return `<div id="${p}-actions" class="ds-stack ds-stack--tight"><div class="app-actions">${middle}${remove}</div>${help}</div>
+  return `<div id="${p}-actions" class="ds-stack ds-stack--tight"><div class="ds-cluster">${middle}${remove}</div>${help}</div>
     <div id="${p}-replace-form" class="ds-stack" hidden></div>
     <div id="${p}-rename-form" class="ds-stack" hidden></div>`;
 }
@@ -386,7 +386,7 @@ function listHtml(kind: TrackerKind, list: Connection[], names: Map<string, stri
 const renameFormHtml = (kind: TrackerKind, p: string, c: Connection): string =>
   `<div class="ds-field"><label class="ds-label" for="${p}-name">Name</label><input class="ds-input" id="${p}-name" type="text" maxlength="100" autocomplete="off" value="${esc(ownName(kind, c) ?? "")}" aria-describedby="${p}-name-hint"><p class="ds-help" data-field-hint id="${p}-name-hint">Shown on this screen and wherever a project chooses which connection it files through.</p></div>
     <div id="${p}-name-msg" role="status"></div>
-    <div class="app-actions"><button type="button" class="ds-btn ds-btn--accent" id="${p}-name-save">Save</button>${cancelButton(`${p}-rename-form-cancel`)}</div>`;
+    <div class="ds-cluster"><button type="button" class="ds-btn ds-btn--accent" id="${p}-name-save">Save</button>${cancelButton(`${p}-rename-form-cancel`)}</div>`;
 
 /** A list of names for a sentence: "Web", "Web and Docs", "Web, Docs and Blog". */
 const andList = (xs: string[]): string => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;

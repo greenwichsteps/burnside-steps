@@ -134,7 +134,7 @@ export function fail(
       // focus() was a no-op, so no focus event will read the field's description. The live region
       // is the one announcement: the sentence as visually hidden text, so a sighted operator sees
       // it once (on the field) and assistive tech hears it once. clearInvalid empties it again.
-      msg.innerHTML = `<p class="app-sr-only">${esc(text)}</p>`;
+      msg.innerHTML = `<p class="ds-sr-only">${esc(text)}</p>`;
       hiddenIn.set(field, msg);
     } else msg.replaceChildren();
     return;

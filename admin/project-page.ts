@@ -53,7 +53,7 @@ const slug = (name: string): string =>
  * a hidden copy, so "Color" sits over the swatch whatever width the button is. Shown only while
  * there is a row under it (CSS).
  */
-const TAG_HEAD = `<div class="tag-head app-inline" aria-hidden="true"><span class="ds-label tag-head__name">Tag</span><span class="ds-label tag-head__color">Color</span><span class="ds-btn ds-btn--secondary ds-btn--sm tag-head__spacer">Remove</span></div>`;
+const TAG_HEAD = `<div class="tag-head ds-field--inline" aria-hidden="true"><span class="ds-label tag-head__name">Tag</span><span class="ds-label tag-head__color">Color</span><span class="ds-btn ds-btn--secondary ds-btn--sm tag-head__spacer">Remove</span></div>`;
 
 /**
  * Each row's labels say which tag they belong to. With the same "Tag name" and "Tag color" on
@@ -71,9 +71,9 @@ const TAG_HEAD = `<div class="tag-head app-inline" aria-hidden="true"><span clas
 export function tagRowsHtml(tags: readonly { id?: string; name: string; color?: string }[]): string {
   return tags.map((t, i) => {
     const which = t.name.trim() ? `tag ${t.name.trim()}` : `tag ${i + 1}`;
-    return `<div class="tag-row app-inline" data-id="${esc(t.id || "")}">
+    return `<div class="tag-row ds-field--inline" data-id="${esc(t.id || "")}">
     <input class="ds-input tag-name" aria-label="Tag ${i + 1} name" placeholder="Tag name" value="${esc(t.name)}">
-    <input class="tag-color" type="color" aria-label="Tag ${i + 1} color" value="${esc(t.color || "#888888")}">
+    <input class="ds-color tag-color" type="color" aria-label="Tag ${i + 1} color" value="${esc(t.color || "#888888")}">
     <button type="button" class="ds-btn ds-btn--secondary ds-btn--sm tag-del" aria-label="Remove ${esc(which)}">Remove</button></div>`;
   }).join("");
 }
@@ -103,7 +103,7 @@ export function readTags(root: ParentNode): { id: string; name: string; color?: 
 const MAX_ORIGINS = 50;
 
 const originRow = (value: string, i: number): string =>
-  `<div class="ds-field app-inline"><input class="ds-input origin" id="origin-${i}" aria-label="Site address ${i + 1}" placeholder="https://example.com" value="${esc(value)}"><button type="button" class="ds-btn ds-btn--secondary ds-btn--sm origin-del" aria-label="Remove site address ${i + 1}">Remove</button></div>`;
+  `<div class="ds-field ds-field--inline"><input class="ds-input origin" id="origin-${i}" aria-label="Site address ${i + 1}" placeholder="https://example.com" value="${esc(value)}"><button type="button" class="ds-btn ds-btn--secondary ds-btn--sm origin-del" aria-label="Remove site address ${i + 1}">Remove</button></div>`;
 
 /**
  * One row per site address. Rows carry no hint until one is invalid: markInvalid creates it, as
@@ -209,7 +209,7 @@ function linearFieldsHtml(state: { teams: LinearTeam[] | null; teamId: string; p
     return `<div class="ds-field"><label class="ds-label" for="teamId">Linear team</label><select class="ds-select" id="teamId" aria-describedby="teamId-hint">${optionsHtml(teamId ? teamOptions : [["", "Choose a team"], ...teamOptions], teamId)}</select><p class="ds-help" data-field-hint id="teamId-hint">${LINEAR_HELP.team}</p></div>
       <div class="ds-field"><label class="ds-label" for="linearProjectId">Linear project (optional)</label><select class="ds-select" id="linearProjectId" aria-describedby="linearProjectId-hint">${linearProjectOptions(team, projectId)}</select><p class="ds-help" data-field-hint id="linearProjectId-hint">${LINEAR_HELP.project}</p></div>
       ${state.truncated ? `<p class="ds-note">${TRUNCATED}</p>` : ""}
-      <div class="ds-stack ds-stack--tight"><div><button type="button" class="ds-link linklike" id="linear-manual" aria-describedby="linear-manual-help">Enter ids by hand</button></div><p class="ds-note" id="linear-manual-help">${LINEAR_HELP.manual}</p></div>`;
+      <div class="ds-stack ds-stack--tight"><div><button type="button" class="ds-link" id="linear-manual" aria-describedby="linear-manual-help">Enter ids by hand</button></div><p class="ds-note" id="linear-manual-help">${LINEAR_HELP.manual}</p></div>`;
   }
   // "Connection": the one chosen may be a sign-in.
   const sentence = why === "team-hidden" ? "This connection can't see the team saved for this project. Choose another connection, or keep the ids below."
@@ -223,7 +223,7 @@ function linearFieldsHtml(state: { teams: LinearTeam[] | null; teamId: string; p
   const lead = state.problem ? `<p class="ds-message ds-message--danger">${state.problem}</p>` : note;
   return `${lead}<p class="ds-note" id="linear-ids-help">${LINEAR_HELP.ids}</p>${field("teamId", "Linear team id", `${by("teamId")} value="${esc(teamId)}"`)}
       ${field("linearProjectId", "Linear project id (optional)", `${by("linearProjectId")} value="${esc(projectId)}"`)}
-      ${teams && !hidden ? `<div><button type="button" class="ds-link linklike" id="linear-pick">Choose from Linear</button></div>` : ""}`;
+      ${teams && !hidden ? `<div><button type="button" class="ds-link" id="linear-pick">Choose from Linear</button></div>` : ""}`;
 }
 
 type Destination = { kind?: string; owner?: string; repo?: string; projectId?: string; host?: string; labels?: string[]; assignees?: string[]; teamId?: string; connection?: string; hasToken?: boolean; tokenLast4?: string };
@@ -449,7 +449,7 @@ export async function renderProjectPage(host: PanelHost, id: string | null, opts
   const projectBody = id
     ? `${field("name", "Name", ` value="${val("name")}"`, nameHint)}<p class="ds-note">Project id: <code>${esc(id)}</code></p>`
     // Empty unless a draft filled them.
-    : `${field("name", "Name", ` value="${val("name")}"`, nameHint)}${field("id", "Project id", ` value="${val("id")}"`, "Used in your site's code. Lowercase letters, numbers and hyphens, up to 40 characters, for example marketing-site. It fills in from the name until you type here, and can't be changed later.")}`;
+    : `${field("name", "Name", ` value="${val("name")}"`, nameHint)}${field("id", "Project id", ` value="${val("id")}"`, "Used in your site's code. Lowercase letters, numbers, and hyphens, up to 40 characters, for example marketing-site. It fills in from the name until you type here, and can't be changed later.")}`;
 
   // Install is only on a project that exists, and holds only its line of code. The consent box is
   // in Who sees the widget, on create and edit alike, so it never moves: it decides when the widget
@@ -463,10 +463,10 @@ export async function renderProjectPage(host: PanelHost, id: string | null, opts
   // Above the Tracker choice, outside every tracker's block: a sign-in that returns with a refusal
   // leaves the project on its saved tracker, whose block may not be Linear's. Focusable by script
   // only: a failed return focuses it when the Connection select is not on show.
-  const destBody = `<div id="linear-signin-msg" role="status" tabindex="-1"></div><fieldset class="ds-field"><legend class="ds-label">Tracker</legend><div class="app-tiles">${KINDS.map(([k, label]) =>
+  const destBody = `<div id="linear-signin-msg" role="status" tabindex="-1"></div><fieldset class="ds-field"><legend class="ds-label">Tracker</legend><div class="ds-choices">${KINDS.map(([k, label]) =>
       // Plain radios would read as out of place among the outlined fields under them. Each
       // choice is an outlined tile the height of those fields; the radio stays the control.
-      `<label class="app-tile"><span class="app-tile__name">${label}</span><input type="radio" name="destKind" id="destKind-${k}" value="${k}"${kind === k ? " checked" : ""}></label>`).join("")}</div></fieldset>
+      `<label class="ds-choice"><span class="ds-choice__name">${label}</span><input type="radio" name="destKind" id="destKind-${k}" value="${k}"${kind === k ? " checked" : ""}></label>`).join("")}</div></fieldset>
     <div id="dest-linear" class="ds-stack">
       <div id="linear-connection-box" class="ds-stack">${connectionHtml("linear", conns.linear, host)}</div>
       <div id="linear-fields" class="ds-stack">${linearFieldsHtml(linearState)}</div>
@@ -491,7 +491,7 @@ export async function renderProjectPage(host: PanelHost, id: string | null, opts
     <p class="ds-note" id="repasteNote" role="status"></p>
     <div id="accessSection" class="ds-stack">
       <div class="ds-field"><label class="ds-label" for="accessKey">Access key</label>
-        <div class="app-inline"><input class="ds-input" id="accessKey" aria-describedby="accessKey-hint" value="${val("accessKey")}"><button class="ds-btn ds-btn--secondary ds-btn--sm" id="genKey" type="button">Generate</button></div>
+        <div class="ds-field--inline"><input class="ds-input" id="accessKey" aria-describedby="accessKey-hint" value="${val("accessKey")}"><button class="ds-btn ds-btn--secondary ds-btn--sm" id="genKey" type="button">Generate</button></div>
         <p class="ds-help" data-field-hint id="accessKey-hint">A password-like code that goes in the share link. At least 16 characters. Press Generate to make one. Anyone with the link can see the feedback widget, so share it only with the people you want feedback from.</p></div>
       ${field("keyParam", "Name in the link", ` placeholder="burnside" value="${val("keyParam")}"`, "The word before the key in the share link, as in ?burnside=yourkey. Change it only if your site already uses that word in its links.")}
       <div id="shareHint" class="ds-stack"></div>
@@ -505,7 +505,7 @@ export async function renderProjectPage(host: PanelHost, id: string | null, opts
 
   const accent = esc(String((p.theme as { accent?: string } | undefined)?.accent ?? DEFAULT_ACCENT));
   const fullPlan = host.plans ? esc(host.plans.full) : "a paid plan";
-  const colorBody = `<div class="ds-field"><label class="ds-label" for="accent">Color</label><input type="color" id="accent" value="${accent}" aria-describedby="accent-hint${canTheme ? "" : " accent-locked"}"${canTheme ? "" : " disabled"}><p class="ds-help" data-field-hint id="accent-hint">The default is pink.</p></div>
+  const colorBody = `<div class="ds-field"><label class="ds-label" for="accent">Color</label><input class="ds-color" type="color" id="accent" value="${accent}" aria-describedby="accent-hint${canTheme ? "" : " accent-locked"}"${canTheme ? "" : " disabled"}><p class="ds-help" data-field-hint id="accent-hint">The default is pink.</p></div>
     ${canTheme ? "" : `<p class="ds-note" id="accent-locked">Widget color is part of ${fullPlan}.${host.upgradeHint ? ` To change it, ${host.upgradeHint}.` : ""}</p>`}`;
   // The badge is a per-project switch. `removeBranding` is whether this plan MAY hide it (a
   // self-hosted relay always may); the project's `hideBadge` is whether it does. A plan that
@@ -534,18 +534,18 @@ export async function renderProjectPage(host: PanelHost, id: string | null, opts
   // What is lost goes in the body, above the button, not in the narrow aside beside a lone button;
   // the question after the click asks only "for sure?", so the same paragraph is never on screen
   // twice.
-  const consequence = `Deleting <strong>${name}</strong> removes its site addresses, tracker settings, tags and access key. The feedback widget on any site still using this project stops sending feedback. Issues already filed stay in your tracker. Its stored screenshots aren't removed with it: delete them on Screenshots.`;
+  const consequence = `Deleting <strong>${name}</strong> removes its site addresses, tracker settings, tags, and access key. The feedback widget on any site still using this project stops sending feedback. Issues already filed stay in your tracker. Its stored screenshots aren't removed with it: delete them on Screenshots.`;
   const question = `Delete <strong>${name}</strong>?`;
   const danger = id
     ? `<div class="ds-settings">${section("danger", "Delete project", "This can't be undone.", `<p>${consequence}</p><div><button class="ds-btn ds-btn--danger" id="del">Delete project</button></div>`)}</div>`
     : "";
 
   if (isStale(ticket)) return;
-  mountShell(host, "projects", `<nav aria-label="Breadcrumb"><ol class="app-crumbs"><li><button type="button" class="ds-link linklike" id="crumb-projects">Projects</button></li><li aria-current="page">${title}</li></ol></nav>
+  mountShell(host, "projects", `<nav aria-label="Breadcrumb"><ol class="ds-crumbs"><li><button type="button" class="ds-link" id="crumb-projects">Projects</button></li><li aria-current="page">${title}</li></ol></nav>
     ${pagehead(title, id ? feedbackBadge(typeof p.lastFeedbackAt === "number" ? p.lastFeedbackAt : undefined) : PAGE_LEDE.create)}
     ${opts.justCreated ? `<div id="created-msg" role="status"></div>` : ""}
     <div class="ds-settings">${sections}</div>
-    <div class="app-savebar"><div id="msg" role="status"></div><button id="save" class="ds-btn ds-btn--accent">${id ? "Save changes" : "Create project"}</button></div>
+    <div class="ds-savebar"><div id="msg" role="status"></div><button id="save" class="ds-btn ds-btn--accent">${id ? "Save changes" : "Create project"}</button></div>
     ${danger}`, id ? `projects/${encodeURIComponent(id)}` : "projects/new");
 
   const $ = <T extends HTMLElement = HTMLInputElement>(k: string) => document.getElementById(k) as T;

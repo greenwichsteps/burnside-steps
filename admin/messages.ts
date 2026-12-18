@@ -39,14 +39,14 @@ export const MESSAGES: Record<string, string> = {
   "rate limited": "Too many attempts. Wait a minute and try again.",
 
   // Projects.
-  "id must be [a-z0-9-]{1,40}": "A project id can use lowercase letters, numbers and hyphens, up to forty characters.",
+  "id must be [a-z0-9-]{1,40}": "A project id can use lowercase letters, numbers, and hyphens, up to forty characters.",
   "not found": "That item no longer exists. It may have been deleted in another tab.",
   "origins must be a string[]": "Enter each site address on its own row.",
   "at most 50 origins": "That's more than fifty site addresses. Fifty is the limit for one project.",
   "each origin must be a valid scheme://host[:port]": "Start each site address with https:// and leave off anything after the domain and port, like https://example.com.",
   "bad origin": "This page's address isn't allowed to make changes here. Open the dashboard from its usual address and try again.",
   "invalid mode": "Choose one of the options under Who sees the widget.",
-  "invalid key param": "That name can't be used in a link. Use letters, numbers, hyphens or underscores, up to 40.",
+  "invalid key param": "That name can't be used in a link. Use letters, numbers, hyphens, or underscores, up to 40.",
   "access key must be at least 16 characters": "An access key needs at least sixteen characters.",
   "access key must be at most 256 characters": "An access key can have at most 256 characters.",
   "access key required": "Add an access key, or press Generate. Without one, nobody sees the feedback widget.",
@@ -59,7 +59,7 @@ export const MESSAGES: Record<string, string> = {
 
   // Destinations.
   "invalid destination": "Some tracker settings are missing or not valid. Check the Where feedback goes section.",
-  "unknown destination kind": "Burnside Steps can't send feedback to that tracker. Choose Linear, GitHub or GitLab.",
+  "unknown destination kind": "Burnside Steps can't send feedback to that tracker. Choose Linear, GitHub, or GitLab.",
   // Shown on Integrations (Check again) and on a project page (teams, repositories), so it
   // names neither screen's sections: the connection has no key stored.
   "no token configured": "There's no API key saved for this connection. Replace its API key on Integrations.",

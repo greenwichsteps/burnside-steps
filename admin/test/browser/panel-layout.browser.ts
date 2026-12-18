@@ -12,7 +12,7 @@ import { build } from "esbuild";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { inflateSync } from "node:zlib";
-import { authGeometry, checkPage, kitFile, knownAxeMatched, KNOWN_AXE, openPanel, type Finding } from "./layout-checks";
+import { authGeometry, checkPage, kitFile, knownAxeMatched, KNOWN_AXE, openPanel, SELECT_WIDTHS, squeezedSelects, type Finding } from "./layout-checks";
 import { SCREENS } from "./fixtures";
 
 const STYLES = ["tokens.css", "themes/burnside.css", "themes/dark.css", "ui.css", "admin/styles.css"];
@@ -116,6 +116,7 @@ describe("the checks catch a broken layout", () => {
     // The accent's half of the swatch check: it has no row to stretch in, so it is compared with
     // the page's first input.
     { check: "swatch", screen: "project-edit-key", what: "the accent swatch shorter than an input", inject: css("#accent { block-size: 20px !important }") },
+    { check: "hidden", screen: "project-edit-key", what: "a hidden note drawn as a block", inject: css("#tags-empty { display: block !important }") },
   ];
   const controls = new Map<string, Promise<Finding[]>>();
   const control = (screen: string) => {
@@ -220,11 +221,11 @@ describe("measured in a real layout", () => {
   it("a connect form's status reads at least as large as its steps, and heavier", async () => {
     const m = await onScreen("integrations: none connected", 1280, (p) => p.evaluate(() => {
       const font = (el: Element) => { const c = getComputedStyle(el); return { size: parseFloat(c.fontSize), weight: Number(c.fontWeight) }; };
-      return { status: font(document.querySelector(".app-status")!), step: font(document.querySelector(".app-numbered li")!), how: font(document.querySelector(".app-subhead")!) };
+      return { status: font(document.querySelector(".app-status")!), step: font(document.querySelector(".ds-numbered li")!), how: font(document.querySelector("[id$='-token-how']")!) };
     }));
     expect(m.status.size, "the status is smaller than the steps").toBeGreaterThanOrEqual(m.step.size);
     expect(m.status.weight).toBeGreaterThan(m.step.weight);
-    expect(m.how.weight, "the subheading reads as one").toBeGreaterThanOrEqual(600);
+    expect(m.how.weight, "the subheading reads as one").toBeGreaterThanOrEqual(700);
   });
 
   for (const width of WIDTHS) {
@@ -266,7 +267,7 @@ describe("measured in a real layout", () => {
     });
 
     // Twice: the real sentence is long enough to wrap under the input with no rule at all, so a
-    // short one is what holds `.app-inline > .ds-help { flex: 1 0 100% }` (without it, a short hint
+    // short one is what holds `.ds-field--inline > .ds-help { flex: 1 0 100% }` (without it, a short hint
     // sits beside Remove).
     for (const hintText of [null, "Add the scheme."] as const) {
       // On a phone the address takes the whole line and Remove goes under it: beside it the field
@@ -354,6 +355,23 @@ describe("measured in a real layout", () => {
 });
 
 // The sign-in family: the mark in the corner above the title, the title centered on the column.
+// Screenshots' search row: just above 720px the sidebar is back and the row is at its narrowest. At
+// every width the Project select is wide enough for the option it shows.
+describe("the Screenshots search's Project select shows its text", () => {
+  for (const width of SELECT_WIDTHS) {
+    it(`at ${width}`, async () => {
+      expect(await onScreen("screenshots", width, squeezedSelects)).toEqual([]);
+    });
+  }
+  it("the check reports a select squeezed by a row that never stacks, at 800", async () => {
+    const found = await onScreen("screenshots", 800, async (page) => {
+      await page.addStyleTag({ content: ".ds-fieldrow { container-type: normal !important }" });
+      return squeezedSelects(page);
+    });
+    expect(found.length, "the check did not report the squeezed select").toBe(1);
+  });
+});
+
 describe("the sign-in screens' geometry", () => {
   for (const screen of ["sign in", "unreachable"]) {
     for (const width of WIDTHS) {
@@ -370,8 +388,8 @@ describe("the sign-in screens' geometry", () => {
   // unbroken.
   const css = (rule: string) => (page: Page) => page.addStyleTag({ content: rule });
   const breaks = [
-    { what: "the title left-aligned", inject: css(".auth__box > .ds-h1 { text-align: left !important }"), expect: /not within 2px/ },
-    { what: "the mark moved below the title", inject: css(".auth__mark { position: relative; top: 2000px }"), expect: /below the heading/ },
+    { what: "the title left-aligned", inject: css(".ds-auth__box > .ds-h1 { text-align: left !important }"), expect: /not within 2px/ },
+    { what: "the mark moved below the title", inject: css(".ds-auth__mark { position: relative; top: 2000px }"), expect: /below the heading/ },
     { what: "the mark pushed right of the title", inject: css(".auth__header { padding-left: 1200px }"), expect: /right of the heading/ },
   ];
   for (const b of breaks) {
@@ -484,7 +502,7 @@ describe("the project row's status pill", () => {
   it("at 1280: the pill shares the name's line, after it", async () => {
     const m = await onScreen("projects", 1280, (page) => page.evaluate(() => {
       const row = document.querySelector(".ds-list__row:last-child")!;
-      const n = row.querySelector(".app-row__name")!.getBoundingClientRect();
+      const n = row.querySelector(".ds-list__link")!.getBoundingClientRect();
       const b = row.querySelector(".ds-badge")!.getBoundingClientRect();
       return { nameMid: (n.top + n.bottom) / 2, badgeMid: (b.top + b.bottom) / 2, nameRight: n.right, badgeLeft: b.left };
     }));
@@ -609,7 +627,7 @@ describe("the sticky save bar", () => {
       expect(await page.evaluate(() => document.activeElement?.hasAttribute("data-probe")), "control: Tab reached the field").toBe(true);
       return page.evaluate(() => {
         const f = document.querySelector("[data-probe]")!.getBoundingClientRect();
-        const bar = document.querySelector(".app-savebar")!.getBoundingClientRect();
+        const bar = document.querySelector(".ds-savebar")!.getBoundingClientRect();
         return { fieldBottom: f.bottom, barTop: bar.top };
       }).then((r) => ({ before: target.before, ...r }));
     });
@@ -623,7 +641,7 @@ describe("the checklist's step 3 and Integrations, measured", () => {
     it(`at ${width}: the snippet box has the same gap above it as below it`, async () => {
       const g = await onScreen("projects: first run, step 3, open", width, (page) => page.evaluate(() => {
         const step = document.querySelectorAll("#first-run ol > li")[2]!;
-        const title = step.querySelector(".row--start")!.getBoundingClientRect();
+        const title = step.querySelector(".ds-cluster")!.getBoundingClientRect();
         const code = step.querySelector(".ds-code")!;
         const box = code.getBoundingClientRect();
         const next = code.nextElementSibling!.getBoundingClientRect();
@@ -635,7 +653,7 @@ describe("the checklist's step 3 and Integrations, measured", () => {
     it(`at ${width}: the numbers of the steps to get a key start at the content's left edge, and wrapped lines hang`, async () => {
       const rows = await onScreen("integrations: none connected", width, (page) => page.evaluate(() =>
         // The form sits in its own box under the "Not connected." line, so the list is one level down.
-        [...document.querySelectorAll(".ds-settings__body > .ds-stack > .ds-stack > ol.app-numbered")].map((ol) => {
+        [...document.querySelectorAll(".ds-settings__body > .ds-stack > .ds-stack > ol.ds-numbered")].map((ol) => {
           const li = ol.querySelector("li")!;
           const before = getComputedStyle(li, "::before");
           const r = document.createRange(); r.selectNodeContents(li);

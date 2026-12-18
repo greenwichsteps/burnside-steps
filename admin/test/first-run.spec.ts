@@ -1,4 +1,8 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 // The first run on Projects: three steps (connect a tracker, create a project, add the
 // snippet) shown until feedback has arrived. Every assertion is scoped to its step.
@@ -287,9 +291,13 @@ describe("the first run on Projects", () => {
     const labels = group.querySelectorAll("label");
     expect(labels.length, "control: three tracker choices").toBe(3);
     // The project page's tracker tiles, in the same tile group.
-    labels.forEach((l) => expect(l.classList.contains("app-tile"), "a tracker choice is not the project page's tile").toBe(true));
-    expect(labels[0]!.parentElement!.classList.contains("app-tiles")).toBe(true);
-    expect(group.querySelector(".ds-choice, .ds-fieldset"), "an unstyled class is in use").toBeNull();
+    labels.forEach((l) => expect(l.classList.contains("ds-choice"), "a tracker choice is not the project page's tile").toBe(true));
+    expect(labels[0]!.parentElement!.classList.contains("ds-choices")).toBe(true);
+    // Every kit class in the group is one the kit styles: a made-up ds-* name would render unstyled.
+    const kit = readFileSync(createRequire(join(dirname(fileURLToPath(import.meta.url)), "../package.json")).resolve("@greenwichsteps/design-system/ui.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const used = [...new Set([group, ...group.querySelectorAll("*")].flatMap((e) => [...e.classList]).filter((c) => c.startsWith("ds-")))];
+    expect(used, "control: the group's kit classes").toEqual(expect.arrayContaining(["ds-field", "ds-choices", "ds-choice", "ds-choice__name"]));
+    expect(used.filter((c) => !new RegExp(`\\.${c}(?![\\w-])[^{}]*\\{`).test(kit)), "an unstyled class is in use").toEqual([]);
   });
 
   it("Import posts, then shows Projects again", async () => {

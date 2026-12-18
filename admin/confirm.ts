@@ -39,9 +39,9 @@ export function confirmThen(
     const outside = !row.contains(trigger);
     if (outside) trigger.hidden = true;
     // Its own stack, so the question is spaced from its buttons wherever it opens; buttons at their
-    // own width (.app-actions), and Keep it a real button beside the red one, not loose text.
+    // own width (.ds-cluster), and Keep it a real button beside the red one, not loose text.
     row.innerHTML = `<div class="ds-stack"><p id="${triggerId}-consequence">${opts.consequence}</p>
-      <div class="app-actions">
+      <div class="ds-cluster">
         <button class="ds-btn ds-btn--danger" id="${triggerId}-confirm" aria-describedby="${triggerId}-consequence">${opts.confirmLabel}</button>
         <button class="ds-btn ds-btn--secondary" id="${triggerId}-keep" aria-describedby="${triggerId}-consequence">${opts.keepLabel ?? "Keep it"}</button>
       </div>

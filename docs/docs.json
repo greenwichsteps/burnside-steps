@@ -125,7 +125,7 @@
   },
   "markdown": {
     "instructions": [
-      "These are the docs for Burnside Steps: a website feedback widget whose reports become native issues in Linear, GitHub or GitLab, for coding agents to pick up.",
+      "These are the docs for Burnside Steps: a website feedback widget whose reports become native issues in Linear, GitHub, or GitLab, for coding agents to pick up.",
       "To set it up for someone, first ask which path they want: Hosted (no server to run; see /quickstart-hosted), self-hosting on Cloudflare Workers (see /self-host-cloudflare) or self-hosting on Node (see /self-host-node). Follow that page's steps in order.",
       "The widget embed must keep type=\"module\" and must not use defer.",
       "A person has to do these steps: create the tracker token, approve any sign-in, and claim the dashboard with the setup token. Do not invent or reuse credentials."

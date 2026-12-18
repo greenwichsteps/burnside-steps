@@ -59,7 +59,7 @@ describe("deleting a project", () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(document.getElementById("del-consequence")?.textContent, "the question doesn't name the project it deletes").toContain("Acme");
     expect(section.textContent, "nothing says what deleting a project takes with it")
-      .toMatch(/site addresses, tracker settings, tags and access key/);
+      .toMatch(/site addresses, tracker settings, tags, and access key/);
     expect(section.textContent, "nothing says the widget on the operator's sites stops working").toMatch(/stops sending feedback/);
   });
 

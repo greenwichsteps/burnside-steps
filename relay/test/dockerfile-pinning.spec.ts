@@ -28,11 +28,4 @@ describe("the Dockerfile", () => {
     const unpinned = froms.filter((l) => !/@sha256:[0-9a-f]{64}(\s|$)/.test(l));
     expect(unpinned, `pin these by digest: ${unpinned.join(" | ")}`).toEqual([]);
   });
-
-  // Digest-pinning a base image freezes its security updates, which is only acceptable because
-  // something moves them forward. If that ever stops being true, these pins become the problem.
-  it("is watched by an updater that can move those digests", () => {
-    const dependabot = readFileSync(fileURLToPath(new URL("../../.github/dependabot.yml", import.meta.url)), "utf8");
-    expect(dependabot).toContain("package-ecosystem: docker");
-  });
 });

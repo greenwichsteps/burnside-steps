@@ -267,7 +267,7 @@ export class FeedbackWidget {
       this.rootCaptureReported = true;
       console.error(
         "[BurnsideSteps] The <html> element establishes a containing block (transform, filter, " +
-        "perspective, will-change or contain), so no fixed-position element on this page can be " +
+        "perspective, will-change, or contain), so no fixed-position element on this page can be " +
         "pinned to the viewport, this widget included. Moving that declaration onto a descendant " +
         "of <html> restores it.",
       );

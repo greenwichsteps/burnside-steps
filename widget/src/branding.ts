@@ -36,7 +36,7 @@ const FAILED = { removeBranding: false, tags: [], keyParam: DEFAULT_KEY_PARAM, c
  */
 function warnConfigFailed(url: string, project: string, why: string): void {
   console.warn(`[BurnsideSteps] could not load the widget config for project "${project}" (${why}). `
-    + `Tags, theme and badge settings are not being applied. Requested: ${url}`);
+    + `Tags, theme, and badge settings are not being applied. Requested: ${url}`);
 }
 
 export async function fetchWidgetConfig(relay: string, projectId: string): Promise<FetchedWidgetConfig> {

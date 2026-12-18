@@ -161,11 +161,11 @@ describe("a revoked sign-in", () => {
     expect(texts.indexOf(warn.textContent), "after Used by").toBeGreaterThan(texts.indexOf("Used by: Web"));
     expect(texts.indexOf(warn.textContent), "after who signed in").toBeGreaterThan(texts.findIndex((t) => t?.includes("Jane Doe")));
     expect(warn.nextElementSibling?.id, "right above the buttons").toBe("linear-s1-actions");
-    const buttons = [...row.querySelectorAll<HTMLButtonElement>(".app-actions > button")];
+    const buttons = [...row.querySelectorAll<HTMLButtonElement>(".ds-cluster > button")];
     expect(buttons.map((b) => b.id)).toEqual(["linear-s1-reconnect", "linear-s1-rename", "linear-s1-disconnect"]);
     expect(buttons[0]!.className).toBe("ds-btn ds-btn--accent");
     // A working sign-in keeps the quiet order.
-    const other = [...$("linear-s2-status").closest("li")!.querySelectorAll<HTMLButtonElement>(".app-actions > button")];
+    const other = [...$("linear-s2-status").closest("li")!.querySelectorAll<HTMLButtonElement>(".ds-cluster > button")];
     expect(other.map((b) => b.id)).toEqual(["linear-s2-rename", "linear-s2-reconnect", "linear-s2-disconnect"]);
     expect(other.every((b) => b.className === "ds-btn ds-btn--secondary")).toBe(true);
   });
@@ -191,7 +191,7 @@ describe("a connect form's hierarchy", () => {
       expect(how.textContent).toBe(`Get an API key from ${name}`);
       // The steps, what the key needs and the settings link are the subheading's block.
       const block = how.parentElement!;
-      expect(block.querySelector("ol.app-numbered"), kind).not.toBeNull();
+      expect(block.querySelector("ol.ds-numbered"), kind).not.toBeNull();
       expect(block.querySelector(`#${kind}-token-settings`), kind).not.toBeNull();
       expect(block.contains($(`${kind}-token`)), "the field is the form, not the how-to").toBe(false);
     }

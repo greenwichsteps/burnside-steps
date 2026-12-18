@@ -21,7 +21,7 @@ To install the widget, see [Add the widget to your site](/add-widget).
   it from the dashboard.
 </ParamField>
 <ParamField path="data-mode" type="string" default="on">
-  `on`, `query`, `manual` or `key`. See [Visibility modes](#visibility-modes). Any other value
+  `on`, `query`, `manual`, or `key`. See [Visibility modes](#visibility-modes). Any other value
   silently becomes `on`.
 </ParamField>
 <ParamField path="data-consent" type="string">
@@ -114,7 +114,7 @@ snippet. Before `start()`, `open()`, `show()` and `hide()` only log an error.
 | Tags | The tags picked, when the project has tags. |
 | Page | The page address. |
 | Device | Operating system and browser, from the `User-Agent` header. |
-| Screen | Window size, pixel density and pin position. |
+| Screen | Window size, pixel density, and pin position. |
 | Screenshot | The visible screen, with the pin. |
 | Console | The [console buffer](#the-console-buffer), unless turned off. |
 | Selected text | Text selected before pressing Comment, up to 2,000 characters. |
@@ -130,7 +130,7 @@ quote above an empty details box, with the pin where the selection was.
 - **Suggest a rewrite** copies the quote into the details box once, for editing.
 - The issue shows the original quoted above what they wrote.
 
-Nothing is quoted from a masked element, a form field or the widget. Comment appears only while the
+Nothing is quoted from a masked element, a form field, or the widget. Comment appears only while the
 button is visible.
 
 ## Keeping things out of the screenshot
@@ -178,7 +178,7 @@ couldn't be taken, and the issue says why. The usual cause is a Content Security
 
 ## The console buffer
 
-From the moment the widget starts, it records `log`, `info`, `warn` and `error`, plus uncaught errors
+From the moment the widget starts, it records `log`, `info`, `warn`, and `error`, plus uncaught errors
 and unhandled promise rejections as `error`. It keeps at most 50 entries, 500 characters each, and
 20 KB in total, dropping the oldest first.
 

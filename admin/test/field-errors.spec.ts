@@ -122,7 +122,7 @@ describe("fail", () => {
     expect(document.activeElement).toBe(field()); // control: focus() cannot move anything
     fail(msg(), "Bad token.", { ...WHERE, control: document.getElementById("ctl") });
     expect(hint()!.textContent).toBe("Bad token.");
-    expect(msg().querySelector(".app-sr-only")?.textContent).toBe("Bad token.");
+    expect(msg().querySelector(".ds-sr-only")?.textContent).toBe("Bad token.");
     expect(msg().querySelector(".ds-message")).toBe(null);
     input(field());
     expect(msg().textContent).toBe(""); // clearing the error clears the hidden copy
@@ -134,7 +134,7 @@ describe("fail", () => {
     expect(document.activeElement).toBe(field());
     expect(hint()!.textContent).toBe("Bad token."); // control: the field path ran
     expect(msg().textContent).toBe("");
-    expect(msg().querySelector(".app-sr-only")).toBe(null);
+    expect(msg().querySelector(".ds-sr-only")).toBe(null);
   });
 
   it("keeps the message for a mapped field that is not on a .ds-field", () => {

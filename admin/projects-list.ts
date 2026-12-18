@@ -80,7 +80,7 @@ export async function renderPanel(host: PanelHost, opts: { saved?: string; repas
   const goneKinds = [...new Set(projects.map((p) => p.destination?.kind).filter((k): k is TrackerKind => !!k && k in TRACKERS))];
   const goneWhat = goneKinds.length === 1 ? `${TRACKERS[goneKinds[0]!].name} isn't connected` : "No tracker is connected";
   const trackerGoneHtml = trackerGone
-    ? `<p class="ds-message ds-message--danger" id="tracker-gone">${goneWhat}, so your projects can't file feedback. Connect it in the <button type="button" class="ds-link linklike" data-nav="nav-i">Integrations</button> tab.</p>`
+    ? `<p class="ds-message ds-message--danger" id="tracker-gone">${goneWhat}, so your projects can't file feedback. Connect it in the <button type="button" class="ds-link" data-nav="nav-i">Integrations</button> tab.</p>`
     : "";
   const firstRun = firstRunDone(state) || trackerUnknown || trackerGone ? "" : firstRunHtml(host, state, projects[0], importAvailable, linearOAuth);
 
@@ -146,9 +146,9 @@ function projectRow(p: Project, teams: LinearTeam[] | null): string {
   const origins = p.origins ?? [];
   const where = origins.length === 0 ? "No site address yet"
     : origins.length === 1 ? origins[0]! : `${origins[0]} and ${origins.length - 1} more`;
-  return `<li class="ds-list__row">
+  return `<li class="ds-list__row ds-list__row--link">
     <div class="ds-list__main ds-stack ds-stack--tight">
-      <div class="app-row__head"><button type="button" class="ds-link app-row__name" data-open="${id}">${name}</button>${p.lastFailureAt !== undefined ? `<span class="ds-badge ds-badge--danger">Feedback isn't reaching your tracker</span>` : feedbackBadge(p.lastFeedbackAt)}</div>
+      <div class="app-row__head ds-cluster ds-cluster--tight"><button type="button" class="ds-link ds-list__link" data-open="${id}">${name}</button>${p.lastFailureAt !== undefined ? `<span class="ds-badge ds-badge--danger">Feedback isn't reaching your tracker</span>` : feedbackBadge(p.lastFeedbackAt)}</div>
       ${p.lastFailureAt !== undefined ? `<p class="ds-note app-row__failing">${esc(failingNote(p))}</p>` : ""}
       <p class="ds-note">${esc(where)}</p>
       <p class="ds-note">${esc(describeDestination(p, teams))}</p>
