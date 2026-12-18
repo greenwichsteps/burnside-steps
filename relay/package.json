@@ -1,6 +1,6 @@
 {
   "name": "@burnsidesteps/relay",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Node self-host runtime for Burnside Steps: a visual feedback relay you run on your own server.",
   "license": "AGPL-3.0-or-later",
   "author": "Greenwich Steps LLC",
